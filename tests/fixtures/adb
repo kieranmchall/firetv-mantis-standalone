@@ -60,10 +60,10 @@ if [ "$1" = install ]; then
     printf 'invalid fake adb install command: %s\n' "$*" >&2
     exit 64
   }
-  if [ -n "${FAKE_WOLF_STATE:-}" ]; then
-    printf '%s\n' '11900120 0.1.9-Wolf' > "$FAKE_WOLF_STATE"
+  if [ -n "${FAKE_PROJECTIVY_STATE:-}" ]; then
+    printf '%s\n' '101 4.74' > "$FAKE_PROJECTIVY_STATE"
   fi
-  printf '%s\n' "${FAKE_WOLF_INSTALL_RESULT:-Success}"
+  printf '%s\n' "${FAKE_PROJECTIVY_INSTALL_RESULT:-Success}"
   exit 0
 fi
 
@@ -188,7 +188,7 @@ settings_route() {
 
 ui_focus_for_action() {
   case "$1" in
-    wolf) printf '%s\n' 'com.wolf.firelauncher/.screens.launcher.LauncherActivity' ;;
+    projectivy) printf '%s\n' 'com.spocky.projengmenu/.ui.home.MainActivity' ;;
     home) printf '%s\n' 'com.amazon.tv.launcher/.ui.HomeActivity_vNext' ;;
     tivimate) printf '%s\n' 'ar.tvplayer.tv/.ui.MainActivity' ;;
     HudActivity) printf '%s\n' 'com.amazon.tv.settings.v2/.hud.HudActivity' ;;
@@ -417,9 +417,9 @@ enable [--user USER_ID] PACKAGE_OR_COMPONENT'
     value=${FAKE_NETSTAT:-'tcp        0      0 0.0.0.0:8009            0.0.0.0:*               LISTEN'}
     ;;
   am)
-    if [ "${2:-}" = start ] && [ "${3:-}" = -n ] && [ "${4:-}" = com.wolf.firelauncher/.screens.launcher.LauncherActivity ]; then
-      write_ui_state wolf
-      value='Starting: Intent { cmp=com.wolf.firelauncher/.screens.launcher.LauncherActivity }'
+    if [ "${2:-}" = start ] && [ "${3:-}" = -n ] && [ "${4:-}" = com.spocky.projengmenu/com.spocky.projengmenu.ui.home.MainActivity ]; then
+      write_ui_state projectivy
+      value='Starting: Intent { cmp=com.spocky.projengmenu/com.spocky.projengmenu.ui.home.MainActivity }'
     elif [ "${2:-}" = start ] && {
       { [ "${3:-}" = -n ] && [ "${4:-}" = com.amazon.tv.launcher/.ui.MainSettingsActivity ]; } ||
       { [ "${3:-}" = -f ] && [ "${4:-}" = 0x04000000 ] && [ "${5:-}" = -n ] && [ "${6:-}" = com.amazon.tv.launcher/.ui.MainSettingsActivity ]; } ||
@@ -559,7 +559,7 @@ enable [--user USER_ID] PACKAGE_OR_COMPONENT'
   dumpsys)
     if [ "${2:-}" = window ] && [ "${3:-}" = windows ]; then
       state=$(read_ui_state 2>/dev/null || true)
-      action=${state#*:}; [ "$state" = wolf ] && action=wolf
+      action=${state#*:}; [ "$state" = projectivy ] && action=projectivy
       case "$state" in
         ready:*) action=${state#ready:} ;;
         home|tivimate) action=$state ;;
@@ -570,35 +570,35 @@ enable [--user USER_ID] PACKAGE_OR_COMPONENT'
         root-sequence:*|protected:*) action=wrong ;;
         language-sequence:*) action=PreferencesActivity ;;
       esac
-      case "$state" in home|tivimate) ;; *) [ "$action" != "$state" ] || action=wolf ;; esac
+      case "$state" in home|tivimate) ;; *) [ "$action" != "$state" ] || action=projectivy ;; esac
       [ "$action" = explicit ] || focus=$(ui_focus_for_action "$action")
       if [ "$action" = MainSettingsActivity ] && [ -n "${FAKE_ROOT_FOCUS:-}" ]; then focus=$FAKE_ROOT_FOCUS; fi
       [ -z "${FAKE_CURRENT_FOCUS:-}" ] || focus=$FAKE_CURRENT_FOCUS
-      if [ "$action" = wolf ] && [ -n "${FAKE_WOLF_FOCUS_DELAY_FILE:-}" ]; then
-        seen=0; [ -f "$FAKE_WOLF_FOCUS_DELAY_FILE" ] && seen=$(cat "$FAKE_WOLF_FOCUS_DELAY_FILE")
-        if [ "$seen" -lt "${FAKE_WOLF_FOCUS_DELAY:-0}" ]; then
-          printf '%s\n' $((seen + 1)) > "$FAKE_WOLF_FOCUS_DELAY_FILE"
+      if [ "$action" = projectivy ] && [ -n "${FAKE_PROJECTIVY_FOCUS_DELAY_FILE:-}" ]; then
+        seen=0; [ -f "$FAKE_PROJECTIVY_FOCUS_DELAY_FILE" ] && seen=$(cat "$FAKE_PROJECTIVY_FOCUS_DELAY_FILE")
+        if [ "$seen" -lt "${FAKE_PROJECTIVY_FOCUS_DELAY:-0}" ]; then
+          printf '%s\n' $((seen + 1)) > "$FAKE_PROJECTIVY_FOCUS_DELAY_FILE"
           focus='com.example/.Loading'
         fi
       fi
       value="mCurrentFocus=Window{0 u0 $focus}"
     else
-      [ "${2:-}" = package ] && [ "${3:-}" = com.wolf.firelauncher ] || {
+      [ "${2:-}" = package ] && [ "${3:-}" = com.spocky.projengmenu ] || {
         printf 'unsupported fake dumpsys command: %s\n' "$*" >&2
         exit 64
       }
-      if [ -n "${FAKE_WOLF_STATE:-}" ] && [ -f "$FAKE_WOLF_STATE" ]; then
-        read -r wolf_version_code wolf_version_name < "$FAKE_WOLF_STATE"
+      if [ -n "${FAKE_PROJECTIVY_STATE:-}" ] && [ -f "$FAKE_PROJECTIVY_STATE" ]; then
+        read -r projectivy_version_code projectivy_version_name < "$FAKE_PROJECTIVY_STATE"
       else
-        wolf_version_code=${FAKE_WOLF_INSTALLED_VERSION_CODE:-11723945}
-        wolf_version_name=${FAKE_WOLF_INSTALLED_VERSION_NAME:-0.1.7-FireTV}
+        projectivy_version_code=${FAKE_PROJECTIVY_INSTALLED_VERSION_CODE:-11723945}
+        projectivy_version_name=${FAKE_PROJECTIVY_INSTALLED_VERSION_NAME:-4.72}
       fi
-      if [ "${FAKE_WOLF_DUMPSYS_INDENT:-no}" = yes ]; then
-        value="    versionCode=$wolf_version_code minSdk=21 targetSdk=29
-    versionName=$wolf_version_name"
+      if [ "${FAKE_PROJECTIVY_DUMPSYS_INDENT:-no}" = yes ]; then
+        value="    versionCode=$projectivy_version_code minSdk=23 targetSdk=37
+    versionName=$projectivy_version_name"
       else
-        value="versionCode=$wolf_version_code minSdk=21 targetSdk=29
-versionName=$wolf_version_name"
+        value="versionCode=$projectivy_version_code minSdk=23 targetSdk=37
+versionName=$projectivy_version_name"
       fi
     fi
     ;;

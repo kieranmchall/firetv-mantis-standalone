@@ -101,7 +101,7 @@ require_protected_packages() {
     package_enabled "$package" || fail "protected-package-$package"
   done
   for package in \
-    com.wolf.firelauncher com.aurora.store \
+    com.spocky.projengmenu com.aurora.store \
     com.amazon.tv.launcher com.amazon.tv.settings.v2 \
     com.android.bluetooth com.amazon.tcomm \
     com.amazon.whisperjoin.middleware.np com.amazon.whisperlink.core.android
@@ -161,7 +161,7 @@ disable_component com.amazon.tv.launcher/.ui.HomeActivity_vNext changed_primary
 require_protected_packages
 
 home=$(cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2>/dev/null | tail -n 1)
-[ "$home" = 'com.wolf.firelauncher/.screens.launcher.LauncherActivity' ] || fail wolf-home-resolver
+[ "$home" = 'com.spocky.projengmenu/.ui.home.MainActivity' ] || fail projectivy-home-resolver
 
 for route in \
   'android.settings.SETTINGS|com.amazon.tv.launcher/.ui.SettingsActivity' \
@@ -187,7 +187,7 @@ case ",$(getprop persist.sys.usb.config)," in *,adb,*) ;; *) fail usb-adb-missin
 [ "$(getprop service.adb.tcp.port)" = 5555 ] || fail network-adb-port
 [ "$(settings get global bluetooth_on)" = 1 ] || fail bluetooth-disabled
 
-am start -n com.wolf.firelauncher/.screens.launcher.LauncherActivity >/dev/null 2>&1 || fail wolf-launch
+am start -n com.spocky.projengmenu/.ui.home.MainActivity >/dev/null 2>&1 || fail projectivy-launch
 am start -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1 || fail home-intent
 record 'complete'
 printf '%s\n' 'ROOT_ACTIONS=PASS'

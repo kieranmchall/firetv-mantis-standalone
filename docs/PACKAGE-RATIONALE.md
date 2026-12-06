@@ -10,7 +10,7 @@ The preservation lists cover stock Settings and its dependencies, Home,
 Bluetooth/input, networking, DIAL/SSDP, Whisper services, package installation,
 and recovery support. Protected user applications that are enabled in the
 pre-change backup must remain enabled; absent apps are not installed or
-required. Wolf and Aurora are installed by the deployment before that backup.
+required. Projectivy and Aurora are installed by the deployment before that backup.
 The exact NS6711 build also reports `com.amazon.ftvads.deeplinking`,
 `com.amazon.tv.csapp`, and `com.amazon.venezia` as protected packages when
 `pm disable-user --user 0` is attempted. The first two are mandatory core
@@ -35,12 +35,11 @@ revert at reboot on this build, so a post-reboot disabled-list check is not
 evidence of durable removal.
 The root stage also hides `com.amazon.firehomestarter` before disabling only
 `com.amazon.tv.launcher/.ui.HomeActivity_vNext`. This leaves the Amazon
-launcher package and its Settings activities enabled while Wolf resolves as
+launcher package and its Settings activities enabled while Projectivy resolves as
 Home.
 System Status Monitor (`com.amazon.ssm`) is also an ordinary, reversible
 user-0 candidate. `com.amazon.vizzini.ftvcds` remains in core preservation for
-voice dependencies; hiding its "What Should I Watch" Wolf tile does not disable
-or remove that package.
+voice dependencies; Projectivy setup does not disable or remove that package.
 
 The enabled package inventory (`pm list packages -e`) is the operative set.
 Each installed candidate must become absent from that inventory and present
@@ -58,9 +57,10 @@ be reconciled from an already-enabled state. Every successful or reconciled
 enable must pass the preserved-app, Bluetooth, Whisper/Home/Settings, VPN, and
 USB/network ADB guards before its ledger entry is pruned.
 
-Wolf Launcher is pinned to version code `11900120` and version name
-`0.1.9-Wolf`, package `com.wolf.firelauncher`, and its launcher activity. An
-installed `0.1.7-FireTV` does not satisfy the verification gate. Artifact
-provenance is limited to the recorded archive URL, fixed SHA-256, and signer
-certificate fingerprint in the controller; it is not a claim of publisher
-authenticity or safety.
+Projectivy Launcher is pinned to version code `101` and version name
+`4.74`, package `com.spocky.projengmenu`, and its launcher activity. An
+installed `4.72` does not satisfy the verification gate. The APK comes from
+Projectivy’s publisher-controlled GitHub release and is pinned by asset URL,
+SHA-256, and signer certificate fingerprint. These checks establish
+that the downloaded artifact matches the reviewed release; they do not prove the
+publisher’s signing key is uncompromised or the app is free of vulnerabilities.

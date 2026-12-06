@@ -26,7 +26,7 @@ network_case=$test_dir/network-loss
 mkdir "$network_case"
 prepare_state "$network_case/package-state"
 FAKE_PACKAGE_STATE="$network_case/package-state" \
-FAKE_WOLF_INSTALLED_VERSION_CODE=11900120 FAKE_WOLF_INSTALLED_VERSION_NAME=0.1.9-Wolf \
+FAKE_PROJECTIVY_INSTALLED_VERSION_CODE=101 FAKE_PROJECTIVY_INSTALLED_VERSION_NAME=4.74 \
 FAKE_NETWORK_DROP_AFTER_DISABLED_COUNT=2 \
   "$repo/scripts/mantis-tool.sh" --adb "$fixture" --serial usb-primary \
     --network-serial network-check:5555 --output "$network_case/backup" --yes apply \
@@ -50,7 +50,7 @@ verify_checksums "$network_case/backup" || { printf '%s\n' 'FAIL: network-loss b
 # The transport becomes reachable again before the operator runs restore.
 rm "$network_case/package-state.network-dropped"
 FAKE_PACKAGE_STATE="$network_case/package-state" \
-FAKE_WOLF_INSTALLED_VERSION_CODE=11900120 FAKE_WOLF_INSTALLED_VERSION_NAME=0.1.9-Wolf \
+FAKE_PROJECTIVY_INSTALLED_VERSION_CODE=101 FAKE_PROJECTIVY_INSTALLED_VERSION_NAME=4.74 \
   "$repo/scripts/mantis-tool.sh" --adb "$fixture" --serial usb-primary \
     --network-serial network-check:5555 restore "$network_case/backup" \
     > "$network_case/restore-out" 2> "$network_case/restore-err" || {
@@ -66,7 +66,7 @@ usb_case=$test_dir/usb-loss
 mkdir "$usb_case"
 prepare_state "$usb_case/package-state"
 FAKE_PACKAGE_STATE="$usb_case/package-state" \
-FAKE_WOLF_INSTALLED_VERSION_CODE=11900120 FAKE_WOLF_INSTALLED_VERSION_NAME=0.1.9-Wolf \
+FAKE_PROJECTIVY_INSTALLED_VERSION_CODE=101 FAKE_PROJECTIVY_INSTALLED_VERSION_NAME=4.74 \
 FAKE_USB_DROP_AFTER_DISABLED_COUNT=2 \
   "$repo/scripts/mantis-tool.sh" --adb "$fixture" --serial usb-primary \
     --network-serial network-check:5555 --output "$usb_case/backup" --yes apply \

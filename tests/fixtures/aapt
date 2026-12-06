@@ -3,12 +3,12 @@ set -eu
 
 [ "$1" = dump ] && [ "$2" = badging ] && [ -n "${3:-}" ] || exit 64
 printf "package: name='%s' versionCode='%s' versionName='%s' platformBuildVersionName='10' platformBuildVersionCode='29' compileSdkVersion='23' compileSdkVersionCodename='6.0-2438415'\n" \
-  "${FAKE_WOLF_PACKAGE:-com.wolf.firelauncher}" \
-  "${FAKE_WOLF_VERSION_CODE:-11900120}" \
-  "${FAKE_WOLF_VERSION_NAME:-0.1.9-Wolf}"
-printf "sdkVersion:'%s'\n" "${FAKE_WOLF_MIN_SDK:-21}"
-printf "targetSdkVersion:'%s'\n" "${FAKE_WOLF_TARGET_SDK:-29}"
-printf "application: label='Wolf Launcher'\n"
-printf "launchable-activity: name='%s'  label='Wolf Launcher' icon=''\n" \
-  "${FAKE_WOLF_ACTIVITY:-com.wolf.firelauncher.screens.launcher.LauncherActivity}"
-printf "install-location:'%s'\n" "${FAKE_WOLF_INSTALL_LOCATION:-internalOnly}"
+  "${FAKE_PROJECTIVY_PACKAGE:-com.spocky.projengmenu}" \
+  "${FAKE_PROJECTIVY_VERSION_CODE:-101}" \
+  "${FAKE_PROJECTIVY_VERSION_NAME:-4.74}"
+printf "sdkVersion:'%s'\n" "${FAKE_PROJECTIVY_MIN_SDK:-23}"
+printf "targetSdkVersion:'%s'\n" "${FAKE_PROJECTIVY_TARGET_SDK:-37}"
+printf "application: label='Projectivy Launcher'\n"
+printf "launchable-activity: name='%s'  label='Projectivy Launcher' icon=''\n" \
+  "${FAKE_PROJECTIVY_ACTIVITY:-com.spocky.projengmenu.ui.home.MainActivity}"
+printf "install-location:'%s'\n" "${FAKE_PROJECTIVY_INSTALL_LOCATION:-auto}"

@@ -13,8 +13,8 @@ for manifest in preserve-core.txt preserve-user-apps.txt remove-user0.txt; do
   while IFS= read -r package; do printf 'active %s\n' "$package" >> "$state"; done < "$repo/manifests/$manifest"
 done
 fixture=$repo/tests/fixtures/adb
-export FAKE_PACKAGE_STATE=$state FAKE_WOLF_INSTALLED_VERSION_CODE=11900120
-export FAKE_WOLF_INSTALLED_VERSION_NAME=0.1.9-Wolf
+export FAKE_PACKAGE_STATE=$state FAKE_PROJECTIVY_INSTALLED_VERSION_CODE=101
+export FAKE_PROJECTIVY_INSTALLED_VERSION_NAME=4.74
 
 # The second disable causes a guard failure. The first inverse enable is
 # verified but its guard fails once; all protected state then recovers.

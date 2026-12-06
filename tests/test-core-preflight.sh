@@ -42,7 +42,7 @@ grep -Fq 'PREFLIGHT_CORE_MISSING=com.amazon.dp.logger' "$deploy_log" || {
   printf '%s\n' 'FAIL: missing dp.logger was not identified before app installation' >&2
   exit 1
 }
-if grep -Eq 'PHASE=(SETTINGS_PREFLIGHT|ROOT_STAGING|WOLF_INSTALL|AURORA_INSTALL)' "$deploy_log"; then
+if grep -Eq 'PHASE=(SETTINGS_PREFLIGHT|ROOT_STAGING|PROJECTIVY_INSTALL|AURORA_INSTALL)' "$deploy_log"; then
   printf '%s\n' 'FAIL: missing core package was detected after additional deployment phases' >&2
   exit 1
 fi
@@ -56,7 +56,7 @@ grep -Fq 'PREFLIGHT_CORE_MISSING=com.amazon.ftv.screensaver' "$deploy_log" || {
   printf '%s\n' 'FAIL: missing screensaver was not identified before app installation' >&2
   exit 1
 }
-if grep -Eq 'PHASE=(ROOT_STAGING|WOLF_INSTALL|AURORA_INSTALL|DEBLOAT_APPLY)' "$deploy_log"; then
+if grep -Eq 'PHASE=(ROOT_STAGING|PROJECTIVY_INSTALL|AURORA_INSTALL|DEBLOAT_APPLY)' "$deploy_log"; then
   printf '%s\n' 'FAIL: missing screensaver passed the deployment preflight' >&2
   exit 1
 fi

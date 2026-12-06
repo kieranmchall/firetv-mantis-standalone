@@ -64,7 +64,7 @@ MANDATORY_USER_APPS = (
     "com.aurora.store",
     "com.wireguard.android",
     "tv.sweet.tvplayer",
-    "com.wolf.firelauncher",
+    "com.spocky.projengmenu",
 )
 
 MANDATORY_ROOT_PACKAGES = (

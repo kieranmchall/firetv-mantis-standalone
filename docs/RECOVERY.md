@@ -43,7 +43,7 @@ If the grid check fails, `SETTINGS_GRID_CAPTURE` names a private `grid.xml`
 snapshot taken at the failure. Review its on-screen text before sharing it.
 
 Use the exact serial for the approved target. `verify` requires core packages
-and user apps present in the backup, Bluetooth, the exact Wolf identity and
+and user apps present in the backup, Bluetooth, the exact Projectivy identity and
 activity, locale continuity,
 WireGuard Always-on/lockdown and tun0 continuity, Settings resolvers,
 ADB Debugging, running adbd, USB ADB configuration, configured TCP 5555, and a

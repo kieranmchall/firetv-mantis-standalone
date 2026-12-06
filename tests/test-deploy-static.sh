@@ -60,7 +60,7 @@ contains "$ROOT_RESTORE" 'restore_if_recorded success-component com.amazon.fireh
 contains "$ROOT_RESTORE" 'restore_if_recorded success-component com.amazon.tv.launcher/.ui.HomeActivity_vNext'
 contains "$ROOT_ACTIONS" 'com.amazon.tv.launcher/.ui.SettingsActivity'
 contains "$ROOT_ACTIONS" 'com.amazon.tv.settings.v2/.tv.network.NetworkActivity'
-for protected in ar.tvplayer.tv com.wireguard.android tv.sweet.tvplayer com.wolf.firelauncher com.aurora.store; do
+for protected in ar.tvplayer.tv com.wireguard.android tv.sweet.tvplayer com.spocky.projengmenu com.aurora.store; do
   contains "$ROOT_ACTIONS" "$protected"
 done
 contains "$ROOT_ACTIONS" 'PRESERVED_USER_APPS='
@@ -105,21 +105,17 @@ absent "$ROOT_ACTIONS" 'root-actions.journal.md5'
 contains "$ROOT_RESTORE" 'md5sum "$JOURNAL"'
 contains "$ROOT_RESTORE" 'root-actions.journal.md5'
 profile_line=$(grep -n '^profile_check=' "$DEPLOY" | head -n 1 | cut -d: -f1)
-wolf_line=$(grep -n '^announce_phase WOLF_INSTALL$' "$DEPLOY" | head -n 1 | cut -d: -f1)
-wolf_layout_line=$(grep -n '^announce_phase WOLF_LAYOUT$' "$DEPLOY" | head -n 1 | cut -d: -f1)
+projectivy_line=$(grep -n '^announce_phase PROJECTIVY_INSTALL$' "$DEPLOY" | head -n 1 | cut -d: -f1)
 debloat_line=$(grep -n '^announce_phase DEBLOAT_APPLY$' "$DEPLOY" | head -n 1 | cut -d: -f1)
-[ -n "$profile_line" ] && [ "$profile_line" -lt "$wolf_line" ] && [ "$profile_line" -lt "$debloat_line" ] || fail 'root profile validation must precede all mutations'
-[ -n "$wolf_layout_line" ] && [ "$wolf_line" -lt "$wolf_layout_line" ] && [ "$wolf_layout_line" -lt "$debloat_line" ] || fail 'Wolf layout must be checked before debloat'
+[ -n "$profile_line" ] && [ "$profile_line" -lt "$projectivy_line" ] && [ "$profile_line" -lt "$debloat_line" ] || fail 'root profile validation must precede all mutations'
+[ -n "$projectivy_line" ] && [ "$projectivy_line" -lt "$debloat_line" ] || fail 'Projectivy must install before debloat'
 absent "$DEPLOY" 'uk-UA'
 
-contains "$DEPLOY" 'install-wolf'
-contains "$DEPLOY" 'announce_phase WOLF_LAYOUT'
-contains "$DEPLOY" 'wolf-layout.py'
-contains "$DEPLOY" '"$SERIAL" --verify'
+contains "$DEPLOY" 'install-projectivy'
 contains "$DEPLOY" 'remove-if-present-user0.txt'
 contains "$DEPLOY" 'run-bounded.py'
 contains "$CONTROLLER" 'run-bounded.py'
-contains "$CONTROLLER" 'WolfLauncher_0.1.9-Wolf.apk'
+contains "$CONTROLLER" 'ProjectivyLauncher-4.74-c101-xda-release.apk'
 contains "$DEPLOY" 'AuroraStore-4.8.4.apk'
 contains "$DEPLOY" '8a1ed9aa09631290da91cb793e0517b0f20dc70239ac94ae6682cd94f91a4bad'
 contains "$DEPLOY" '4c626157ad02bda3401a7263555f68a79663fc3e13a4d4369a12570941aa280f'

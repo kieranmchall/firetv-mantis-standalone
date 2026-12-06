@@ -23,8 +23,8 @@ for manifest in preserve-core.txt preserve-user-apps.txt; do
 done
 printf '%s\n' 'active com.amazon.android.marketplace' >> "$state"
 
-FAKE_PACKAGE_STATE="$state" FAKE_WOLF_INSTALLED_VERSION_CODE=11900120 \
-FAKE_WOLF_INSTALLED_VERSION_NAME=0.1.9-Wolf \
+FAKE_PACKAGE_STATE="$state" FAKE_PROJECTIVY_INSTALLED_VERSION_CODE=101 \
+FAKE_PROJECTIVY_INSTALLED_VERSION_NAME=4.74 \
   "$root/scripts/mantis-tool.sh" --adb "$fixture" --serial test-host:5555 \
     --output "$backup" audit > "$test_dir/audit-out" 2> "$test_dir/audit-err" || {
       printf 'FAIL: audit fixture failed: %s\n' "$(cat "$test_dir/audit-err")" >&2; exit 1;
@@ -43,8 +43,8 @@ awk '$2 == "com.amazon.ftv.screensaver" || $2 == "com.amazon.android.marketplace
 mv "$state.next" "$state"
 refresh_checksums
 
-FAKE_PACKAGE_STATE="$state" FAKE_WOLF_INSTALLED_VERSION_CODE=11900120 \
-FAKE_WOLF_INSTALLED_VERSION_NAME=0.1.9-Wolf \
+FAKE_PACKAGE_STATE="$state" FAKE_PROJECTIVY_INSTALLED_VERSION_CODE=101 \
+FAKE_PROJECTIVY_INSTALLED_VERSION_NAME=4.74 \
   "$root/scripts/mantis-tool.sh" --adb "$fixture" --serial test-host:5555 \
     restore "$backup" > "$test_dir/restore-out" 2> "$test_dir/restore-err" || {
       printf 'FAIL: legacy restore failed: %s\n' "$(cat "$test_dir/restore-err")" >&2; exit 1;
@@ -67,8 +67,8 @@ awk '$2 == "com.amazon.ftv.screensaver" || $2 == "com.amazon.android.marketplace
   "$state" > "$state.next"
 mv "$state.next" "$state"
 refresh_checksums
-FAKE_PACKAGE_STATE="$state" FAKE_WOLF_INSTALLED_VERSION_CODE=11900120 \
-FAKE_WOLF_INSTALLED_VERSION_NAME=0.1.9-Wolf \
+FAKE_PACKAGE_STATE="$state" FAKE_PROJECTIVY_INSTALLED_VERSION_CODE=101 \
+FAKE_PROJECTIVY_INSTALLED_VERSION_NAME=4.74 \
   "$root/scripts/mantis-tool.sh" --adb "$fixture" --serial test-host:5555 \
     restore "$backup" > "$test_dir/pre-disabled-out" 2> "$test_dir/pre-disabled-err" || {
       printf 'FAIL: legacy pre-disabled restore failed: %s\n' "$(cat "$test_dir/pre-disabled-err")" >&2; exit 1;

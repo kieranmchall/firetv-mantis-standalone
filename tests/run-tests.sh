@@ -17,7 +17,6 @@ sh "$SOURCE_ROOT/tests/test-settings-grid-capture.sh"
 sh "$SOURCE_ROOT/tests/test-tun0-probe.sh"
 sh "$SOURCE_ROOT/tests/test-usb-primary.sh"
 sh "$SOURCE_ROOT/tests/test-core-preflight.sh"
-python3 -B "$SOURCE_ROOT/tests/test-wolf-layout.py"
 sh "$SOURCE_ROOT/tests/test-optional-debloat.sh"
 sh "$SOURCE_ROOT/tests/test-rerun-no-backup.sh"
 sh "$SOURCE_ROOT/tests/test-network-loss-rollback.sh"
@@ -67,10 +66,10 @@ unset FAKE_ROOT_REQUIRES_CLEAR_TOP FAKE_ROOT_IGNORE_CLEAR_TOP
 unset FAKE_STOCK_MENU_STATUS0_ACTION FAKE_STOCK_MENU_WRONG_ERROR_ACTION
 unset FAKE_KEY176_NOOP FAKE_LONGPRESS3_NOOP
 unset FAKE_CMD_PACKAGE_HELP FAKE_PM_HELP FAKE_PM_HELP_STATUS FAKE_PACKAGES_ACTIVE FAKE_PACKAGES_UNINSTALLED FAKE_PACKAGES_DISABLED
-unset FAKE_WOLF_CURL_EXPECTED_URL FAKE_WOLF_SIZE FAKE_WOLF_PACKAGE FAKE_WOLF_VERSION_CODE
-unset FAKE_WOLF_VERSION_NAME FAKE_WOLF_MIN_SDK FAKE_WOLF_TARGET_SDK FAKE_WOLF_INSTALL_LOCATION
-unset FAKE_WOLF_ACTIVITY FAKE_WOLF_V1 FAKE_WOLF_V2 FAKE_WOLF_SIGNER FAKE_WOLF_STATE
-unset FAKE_WOLF_CURL_LOG FAKE_WOLF_DUMPSYS_INDENT
+unset FAKE_PROJECTIVY_CURL_EXPECTED_URL FAKE_PROJECTIVY_SIZE FAKE_PROJECTIVY_PACKAGE FAKE_PROJECTIVY_VERSION_CODE
+unset FAKE_PROJECTIVY_VERSION_NAME FAKE_PROJECTIVY_MIN_SDK FAKE_PROJECTIVY_TARGET_SDK FAKE_PROJECTIVY_INSTALL_LOCATION
+unset FAKE_PROJECTIVY_ACTIVITY FAKE_PROJECTIVY_V1 FAKE_PROJECTIVY_V2 FAKE_PROJECTIVY_SIGNER FAKE_PROJECTIVY_STATE
+unset FAKE_PROJECTIVY_CURL_LOG FAKE_PROJECTIVY_DUMPSYS_INDENT
 
 fail() {
   printf 'FAIL: %s\n' "$1" >&2
@@ -185,17 +184,17 @@ run_tool_interrupted() {
   return "$STATUS"
 }
 
-run_wolf() {
-  LAST_WOLF_CURL_LOG=$FAKE_WOLF_CURL_LOG
-  export FAKE_WOLF_CURL_EXPECTED_URL FAKE_WOLF_SIZE FAKE_WOLF_HASH FAKE_WOLF_PACKAGE
-  export FAKE_WOLF_VERSION_CODE FAKE_WOLF_VERSION_NAME FAKE_WOLF_MIN_SDK FAKE_WOLF_TARGET_SDK
-  export FAKE_WOLF_INSTALL_LOCATION FAKE_WOLF_ACTIVITY FAKE_WOLF_V1 FAKE_WOLF_V2 FAKE_WOLF_SIGNER
-  export FAKE_WOLF_STATE FAKE_WOLF_CURL_LOG FAKE_WOLF_DUMPSYS_INDENT
+run_projectivy() {
+  LAST_PROJECTIVY_CURL_LOG=$FAKE_PROJECTIVY_CURL_LOG
+  export FAKE_PROJECTIVY_CURL_EXPECTED_URL FAKE_PROJECTIVY_SIZE FAKE_PROJECTIVY_HASH FAKE_PROJECTIVY_PACKAGE
+  export FAKE_PROJECTIVY_VERSION_CODE FAKE_PROJECTIVY_VERSION_NAME FAKE_PROJECTIVY_MIN_SDK FAKE_PROJECTIVY_TARGET_SDK
+  export FAKE_PROJECTIVY_INSTALL_LOCATION FAKE_PROJECTIVY_ACTIVITY FAKE_PROJECTIVY_V1 FAKE_PROJECTIVY_V2 FAKE_PROJECTIVY_SIGNER
+  export FAKE_PROJECTIVY_STATE FAKE_PROJECTIVY_CURL_LOG FAKE_PROJECTIVY_DUMPSYS_INDENT
   : > "$FAKE_ADB_LOG"
   if "$ROOT/scripts/mantis-tool.sh" --adb "$ROOT/tests/fixtures/adb" \
     --curl "$ROOT/tests/fixtures/curl" --aapt "$ROOT/tests/fixtures/aapt" \
-    --apksigner "$ROOT/tests/fixtures/apksigner" --sha256 "$ROOT/tests/fixtures/wolf-sha256" \
-    --serial test-host:5555 --yes install-wolf >"$TEST_TMP/out" 2>"$TEST_TMP/err"
+    --apksigner "$ROOT/tests/fixtures/apksigner" --sha256 "$ROOT/tests/fixtures/projectivy-sha256" \
+    --serial test-host:5555 --yes install-projectivy >"$TEST_TMP/out" 2>"$TEST_TMP/err"
   then
     STATUS=0
   else
@@ -206,12 +205,12 @@ run_wolf() {
   return "$STATUS"
 }
 
-reset_wolf_fixture() {
-  unset FAKE_WOLF_CURL_EXPECTED_URL FAKE_WOLF_SIZE FAKE_WOLF_HASH FAKE_WOLF_PACKAGE
-  unset FAKE_WOLF_VERSION_CODE FAKE_WOLF_VERSION_NAME FAKE_WOLF_MIN_SDK FAKE_WOLF_TARGET_SDK
-  unset FAKE_WOLF_INSTALL_LOCATION FAKE_WOLF_ACTIVITY FAKE_WOLF_V1 FAKE_WOLF_V2 FAKE_WOLF_SIGNER
-  unset FAKE_WOLF_STATE FAKE_WOLF_CURL_LOG FAKE_WOLF_DUMPSYS_INDENT
-  unset LAST_WOLF_CURL_LOG
+reset_projectivy_fixture() {
+  unset FAKE_PROJECTIVY_CURL_EXPECTED_URL FAKE_PROJECTIVY_SIZE FAKE_PROJECTIVY_HASH FAKE_PROJECTIVY_PACKAGE
+  unset FAKE_PROJECTIVY_VERSION_CODE FAKE_PROJECTIVY_VERSION_NAME FAKE_PROJECTIVY_MIN_SDK FAKE_PROJECTIVY_TARGET_SDK
+  unset FAKE_PROJECTIVY_INSTALL_LOCATION FAKE_PROJECTIVY_ACTIVITY FAKE_PROJECTIVY_V1 FAKE_PROJECTIVY_V2 FAKE_PROJECTIVY_SIGNER
+  unset FAKE_PROJECTIVY_STATE FAKE_PROJECTIVY_CURL_LOG FAKE_PROJECTIVY_DUMPSYS_INDENT
+  unset LAST_PROJECTIVY_CURL_LOG
 }
 
 prepare_package_state() {
@@ -221,13 +220,13 @@ prepare_package_state() {
   unset FAKE_PERSIST_USB_CONFIG FAKE_SYS_USB_CONFIG FAKE_SERVICE_ADB_TCP_PORT FAKE_PERSIST_ADB_TCP_PORT
   unset FAKE_ADB_STATE FAKE_ALWAYS_ON_VPN_APP FAKE_ALWAYS_ON_VPN_LOCKDOWN FAKE_TUN0
   unset FAKE_SETTINGS_ROUTE_ACTION FAKE_SETTINGS_ROUTE_VALUE FAKE_UI_EMPTY_ACTION FAKE_UI_STATE
-  unset FAKE_CURRENT_FOCUS FAKE_WOLF_FOCUS_DELAY FAKE_WOLF_FOCUS_DELAY_FILE FAKE_NETWORK_MODEL FAKE_NETWORK_SERIAL FAKE_SERIALNO
+  unset FAKE_CURRENT_FOCUS FAKE_PROJECTIVY_FOCUS_DELAY FAKE_PROJECTIVY_FOCUS_DELAY_FILE FAKE_NETWORK_MODEL FAKE_NETWORK_SERIAL FAKE_SERIALNO
   unset FAKE_HUD_SETTINGS_TILE FAKE_HUD_POST_SELECT_FOCUS FAKE_ROOT_START_RESULT FAKE_ROOT_FOCUS
   unset FAKE_ROOT_REQUIRES_CLEAR_TOP FAKE_ROOT_IGNORE_CLEAR_TOP
   unset FAKE_STOCK_MENU_STATUS0_ACTION FAKE_STOCK_MENU_WRONG_ERROR_ACTION
   unset FAKE_KEY176_NOOP FAKE_LONGPRESS3_NOOP
-  unset FAKE_WOLF_STATE FAKE_WOLF_INSTALLED_VERSION_CODE FAKE_WOLF_INSTALLED_VERSION_NAME
-  unset FAKE_WOLF_DUMPSYS_INDENT
+  unset FAKE_PROJECTIVY_STATE FAKE_PROJECTIVY_INSTALLED_VERSION_CODE FAKE_PROJECTIVY_INSTALLED_VERSION_NAME
+  unset FAKE_PROJECTIVY_DUMPSYS_INDENT
   FAKE_PACKAGE_STATE=$TEST_TMP/package-state
   export FAKE_PACKAGE_STATE
   : > "$FAKE_PACKAGE_STATE"
@@ -262,55 +261,55 @@ assert_contains "$(cat "$MANIFEST_REMOVE")" 'com.amazon.ssm'
 assert_contains "$(cat "$ROOT/manifests/preserve-core.txt")" 'com.amazon.vizzini.ftvcds'
 assert_not_contains "$(cat "$MANIFEST_REMOVE")" 'com.amazon.vizzini.ftvcds'
 
-set_wolf_ready() {
-  export FAKE_WOLF_INSTALLED_VERSION_CODE=11900120
-  export FAKE_WOLF_INSTALLED_VERSION_NAME=0.1.9-Wolf
+set_projectivy_ready() {
+  export FAKE_PROJECTIVY_INSTALLED_VERSION_CODE=101
+  export FAKE_PROJECTIVY_INSTALLED_VERSION_NAME=4.74
 }
 
-clear_wolf_ready() {
-  unset FAKE_WOLF_INSTALLED_VERSION_CODE FAKE_WOLF_INSTALLED_VERSION_NAME
+clear_projectivy_ready() {
+  unset FAKE_PROJECTIVY_INSTALLED_VERSION_CODE FAKE_PROJECTIVY_INSTALLED_VERSION_NAME
 }
 
-assert_wolf_not_installed() {
-  WOLF_ADB_LOG=$(cat "$FAKE_ADB_LOG")
-  case "$WOLF_ADB_LOG" in
-    *'install -r '*|*'uninstall '*|*'clear'*) fail "Wolf rejection modified a launcher: $WOLF_ADB_LOG" ;;
+assert_projectivy_not_installed() {
+  PROJECTIVY_ADB_LOG=$(cat "$FAKE_ADB_LOG")
+  case "$PROJECTIVY_ADB_LOG" in
+    *'install -r '*|*'uninstall '*|*'clear'*) fail "Projectivy rejection modified a launcher: $PROJECTIVY_ADB_LOG" ;;
   esac
 }
 
-assert_wolf_download_removed() {
-  wolf_download=$(sed -n 's/^output=//p' "$LAST_WOLF_CURL_LOG")
-  [ -n "$wolf_download" ] || fail 'Wolf curl fixture did not record an output path'
-  [ ! -e "$wolf_download" ] || fail "Wolf temporary APK remained at $wolf_download"
+assert_projectivy_download_removed() {
+  projectivy_download=$(sed -n 's/^output=//p' "$LAST_PROJECTIVY_CURL_LOG")
+  [ -n "$projectivy_download" ] || fail 'Projectivy curl fixture did not record an output path'
+  [ ! -e "$projectivy_download" ] || fail "Projectivy temporary APK remained at $projectivy_download"
 }
 
 # Break caught: reporting success without a pinned install, exact readback, and direct launch.
-WOLF_POSITIVE_STATE="$TEST_TMP/wolf-positive-state"
-printf '%s\n' '11723945 0.1.7-FireTV' > "$WOLF_POSITIVE_STATE"
-reset_wolf_fixture
-FAKE_WOLF_CURL_LOG="$TEST_TMP/wolf-curl-positive.log" FAKE_WOLF_STATE="$WOLF_POSITIVE_STATE" run_wolf ||
-  fail "Wolf positive fixture failed: $ERR"
-assert_contains "$OUT" 'WOLF_VERIFY=PASS'
-assert_contains "$OUT" 'WOLF_INSTALL=PASS'
-assert_contains "$OUT" 'WOLF_INSTALLED_VERSION_CODE=11900120'
-assert_contains "$OUT" 'WOLF_INSTALLED_VERSION_NAME=0.1.9-Wolf'
-assert_contains "$OUT" 'WOLF_DIRECT_LAUNCH=PASS'
+PROJECTIVY_POSITIVE_STATE="$TEST_TMP/projectivy-positive-state"
+printf '%s\n' '11723945 4.72' > "$PROJECTIVY_POSITIVE_STATE"
+reset_projectivy_fixture
+FAKE_PROJECTIVY_CURL_LOG="$TEST_TMP/projectivy-curl-positive.log" FAKE_PROJECTIVY_STATE="$PROJECTIVY_POSITIVE_STATE" run_projectivy ||
+  fail "Projectivy positive fixture failed: $ERR"
+assert_contains "$OUT" 'PROJECTIVY_VERIFY=PASS'
+assert_contains "$OUT" 'PROJECTIVY_INSTALL=PASS'
+assert_contains "$OUT" 'PROJECTIVY_INSTALLED_VERSION_CODE=101'
+assert_contains "$OUT" 'PROJECTIVY_INSTALLED_VERSION_NAME=4.74'
+assert_contains "$OUT" 'PROJECTIVY_DIRECT_LAUNCH=PASS'
 assert_contains "$(cat "$FAKE_ADB_LOG")" 'install -r '
-assert_contains "$(cat "$FAKE_ADB_LOG")" 'shell dumpsys package com.wolf.firelauncher'
-assert_contains "$(cat "$FAKE_ADB_LOG")" 'shell am start -n com.wolf.firelauncher/.screens.launcher.LauncherActivity'
-[ "$(cat "$WOLF_POSITIVE_STATE")" = '11900120 0.1.9-Wolf' ] || fail 'Wolf positive fixture did not update installed identity'
-assert_wolf_download_removed
+assert_contains "$(cat "$FAKE_ADB_LOG")" 'shell dumpsys package com.spocky.projengmenu'
+assert_contains "$(cat "$FAKE_ADB_LOG")" 'shell am start -n com.spocky.projengmenu/com.spocky.projengmenu.ui.home.MainActivity'
+[ "$(cat "$PROJECTIVY_POSITIVE_STATE")" = '101 4.74' ] || fail 'Projectivy positive fixture did not update installed identity'
+assert_projectivy_download_removed
 
-# Break caught: rejecting an installed Wolf version because dumpsys indents its fields.
-WOLF_INDENTED_STATE="$TEST_TMP/wolf-indented-state"
-printf '%s\n' '11723945 0.1.7-FireTV' > "$WOLF_INDENTED_STATE"
-reset_wolf_fixture
-FAKE_WOLF_CURL_LOG="$TEST_TMP/wolf-curl-indented.log" FAKE_WOLF_STATE="$WOLF_INDENTED_STATE" \
-FAKE_WOLF_DUMPSYS_INDENT=yes run_wolf || fail "Wolf indented dumpsys fixture failed: $ERR"
-assert_contains "$OUT" 'WOLF_INSTALLED_VERSION_CODE=11900120'
-assert_contains "$OUT" 'WOLF_INSTALLED_VERSION_NAME=0.1.9-Wolf'
-assert_contains "$OUT" 'WOLF_DIRECT_LAUNCH=PASS'
-assert_wolf_download_removed
+# Break caught: rejecting an installed Projectivy version because dumpsys indents its fields.
+PROJECTIVY_INDENTED_STATE="$TEST_TMP/projectivy-indented-state"
+printf '%s\n' '11723945 4.72' > "$PROJECTIVY_INDENTED_STATE"
+reset_projectivy_fixture
+FAKE_PROJECTIVY_CURL_LOG="$TEST_TMP/projectivy-curl-indented.log" FAKE_PROJECTIVY_STATE="$PROJECTIVY_INDENTED_STATE" \
+FAKE_PROJECTIVY_DUMPSYS_INDENT=yes run_projectivy || fail "Projectivy indented dumpsys fixture failed: $ERR"
+assert_contains "$OUT" 'PROJECTIVY_INSTALLED_VERSION_CODE=101'
+assert_contains "$OUT" 'PROJECTIVY_INSTALLED_VERSION_NAME=4.74'
+assert_contains "$OUT" 'PROJECTIVY_DIRECT_LAUNCH=PASS'
+assert_projectivy_download_removed
 
 run_tool --output "$TEST_TMP/audit-initial" audit || true
 [ "$STATUS" -eq 0 ] || fail "audit failed for exact target: $ERR"
@@ -369,7 +368,7 @@ FAKE_ADB_DRAIN_STDIN=yes run_tool --output "$DRAIN_STDIN_AUDIT_DIR" audit ||
   fail 'audit did not capture all ten Settings routes with stdin-draining adb'
 VERIFY_BASELINE=$DRAIN_STDIN_AUDIT_DIR
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_ADB_DRAIN_STDIN=yes run_verify ||
   fail "verify failed with stdin-draining adb: $ERR"
 [ "$(awk '/shell cmd package resolve-activity --brief -a (android.settings|com.amazon.device.settings)/ { count++ } END { print count + 0 }' "$FAKE_ADB_LOG")" = 10 ] ||
@@ -389,7 +388,7 @@ FAKE_SETTINGS_ROUTES_VERBOSE=yes run_tool --output "$VERBOSE_SETTINGS_AUDIT_DIR"
   fail "verbose Settings audit failed: $ERR"
 VERIFY_BASELINE=$VERBOSE_SETTINGS_AUDIT_DIR
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_SETTINGS_ROUTES_VERBOSE=yes run_verify ||
   fail "verify rejected production-shaped Settings resolvers: $ERR"
 FAKE_SETTINGS_ROUTES_VERBOSE=yes run_verify_settings ||
@@ -436,7 +435,7 @@ FAKE_HOME_RESOLVER_VERBOSE=yes run_tool --output "$VERBOSE_HOME_AUDIT_DIR" audit
   fail "verbose HOME audit failed: $ERR"
 VERIFY_BASELINE=$VERBOSE_HOME_AUDIT_DIR
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_HOME_RESOLVER_VERBOSE=yes run_verify ||
   fail "verify rejected the production-shaped HOME resolver: $ERR"
 assert_contains "$(cat "$VERBOSE_HOME_AUDIT_DIR/home-resolver.txt")" 'priority=950 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true'
@@ -595,7 +594,7 @@ pm disable-user [--user USER_ID] PACKAGE_OR_COMPONENT' \
 assert_contains "$OUT" 'PACKAGE_OPERATION=unsupported'
 assert_contains "$OUT" 'PACKAGE_RESTORE=unsupported'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 awk '
   $1 == "active" && ($2 == "com.amazon.android.marketplace" || $2 == "com.amazon.bueller.music") { print "disabled", $2; next }
   { print }
@@ -644,7 +643,7 @@ PACKAGE_ORIGINAL_REMOVE="$TEST_TMP/remove-user0-package-operations.txt"
 cp "$MANIFEST_REMOVE" "$PACKAGE_ORIGINAL_REMOVE"
 printf '%s\n' com.amazon.android.marketplace com.amazon.bueller.music > "$MANIFEST_REMOVE"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 run_tool plan || fail "plan failed for valid package operations: $ERR"
 assert_contains "$OUT" 'DISABLE=com.amazon.android.marketplace RESTORE=pm enable --user 0 com.amazon.android.marketplace'
 assert_contains "$OUT" 'DISABLE=com.amazon.bueller.music RESTORE=pm enable --user 0 com.amazon.bueller.music'
@@ -658,7 +657,7 @@ assert_not_contains "$(cat "$FAKE_ADB_LOG")" 'pm disable-user --user 0'
 # at the pre-mutation baseline. A fresh stick need not have VPN or TV apps.
 OPTIONAL_APPS_DIR="$TEST_TMP/apply-optional-user-apps"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 export FAKE_ALWAYS_ON_VPN_APP=none FAKE_ALWAYS_ON_VPN_LOCKDOWN=0 FAKE_TUN0=absent
 awk '
   $1 == "active" && ($2 == "com.wireguard.android" || $2 == "tv.sweet.tvplayer") { next }
@@ -685,14 +684,14 @@ if run_verify; then
 fi
 assert_contains "$ERR" 'guard missing enabled package: ar.tvplayer.tv'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 VERIFY_BASELINE=$AUDIT_DIR
 
 # Break caught: package manifests and restore ledgers are controller input, not
 # adb input. A draining adb must not truncate apply, rollback, or restore loops.
 PACKAGE_DRAIN_STDIN_DIR="$TEST_TMP/apply-draining-adb"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_ADB_DRAIN_STDIN=yes \
   run_tool --output "$PACKAGE_DRAIN_STDIN_DIR" --yes apply ||
   fail "apply allowed adb to drain its package manifest: $ERR"
@@ -713,7 +712,7 @@ unset FAKE_ADB_DRAIN_STDIN
 
 PACKAGE_DRAIN_ROLLBACK_DIR="$TEST_TMP/rollback-draining-adb"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_ADB_DRAIN_STDIN=yes \
 FAKE_AFTER_DISABLE_ADB_ENABLED=0 \
 FAKE_AFTER_DISABLE_ADB_ENABLED_AFTER_COUNT=2 \
@@ -729,7 +728,7 @@ unset FAKE_ADB_DRAIN_STDIN
 # component through the checksummed baseline and compare it after every action.
 PACKAGE_VERBOSE_HOME_DIR="$TEST_TMP/apply-home-verbose"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_HOME_RESOLVER_VERBOSE=yes \
 FAKE_SETTINGS_ROUTES_VERBOSE=yes \
   run_tool --output "$PACKAGE_VERBOSE_HOME_DIR" --yes apply ||
@@ -746,7 +745,7 @@ unset FAKE_HOME_RESOLVER_VERBOSE FAKE_SETTINGS_ROUTES_VERBOSE
 # disable/enable syntax still permits apply after a live transport check.
 PACKAGE_NONZERO_HELP_DIR="$TEST_TMP/apply-nonzero-help"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_PM_HELP_STATUS=1 \
 FAKE_PM_HELP='pm enable [--user USER_ID] PACKAGE_OR_COMPONENT
 pm disable-user [--user USER_ID] PACKAGE_OR_COMPONENT' \
@@ -764,7 +763,7 @@ awk '
   { print }
 ' "$FAKE_PACKAGE_STATE" > "$FAKE_PACKAGE_STATE.next"
 mv "$FAKE_PACKAGE_STATE.next" "$FAKE_PACKAGE_STATE"
-set_wolf_ready
+set_projectivy_ready
 if run_tool --output "$PACKAGE_TCOMM_GUARD_DIR" --yes apply; then
   fail 'apply accepted a missing mandatory preserve package'
 fi
@@ -781,7 +780,7 @@ for protected_platform_package in com.amazon.ftvads.deeplinking com.amazon.tv.cs
     { print }
   ' "$FAKE_PACKAGE_STATE" > "$FAKE_PACKAGE_STATE.next"
   mv "$FAKE_PACKAGE_STATE.next" "$FAKE_PACKAGE_STATE"
-  set_wolf_ready
+  set_projectivy_ready
   if run_tool --output "$TEST_TMP/apply-protected-platform-guard-${protected_platform_package##*.}" --yes apply; then
     fail "apply accepted disabled protected platform package: $protected_platform_package"
   fi
@@ -792,7 +791,7 @@ done
 # Break caught: any alternate HOME resolver can replace the stock recovery route.
 PACKAGE_HOME_GUARD_DIR="$TEST_TMP/apply-home-guard"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_HOME_RESOLVER='com.example.launcher/.Home' run_tool --output "$PACKAGE_HOME_GUARD_DIR" --yes apply; then
   fail 'apply accepted a non-stock HOME resolver'
 fi
@@ -803,7 +802,7 @@ assert_not_contains "$(cat "$FAKE_ADB_LOG")" 'pm disable-user --user 0'
 # to the checksummed baseline after each package action.
 PACKAGE_HOME_DRIFT_DIR="$TEST_TMP/apply-home-drift"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_AFTER_DISABLE_HOME_RESOLVER=com.amazon.tv.launcher/.ui.HomeActivity_vNext \
   run_tool --output "$PACKAGE_HOME_DRIFT_DIR" --yes apply &&
   fail 'apply accepted HOME component drift after disable'
@@ -815,7 +814,7 @@ verify_checksums "$PACKAGE_HOME_DRIFT_DIR" || fail 'HOME drift rollback left sta
 # baseline after every disable, and a mismatch must trigger inverse enable.
 PACKAGE_SETTINGS_DRIFT_DIR="$TEST_TMP/apply-settings-drift"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_AFTER_DISABLE_SETTINGS_ROUTE_ACTION=android.settings.WIFI_SETTINGS \
 FAKE_AFTER_DISABLE_SETTINGS_ROUTE_VALUE=com.example.settings/.WifiActivity \
   run_tool --output "$PACKAGE_SETTINGS_DRIFT_DIR" --yes apply &&
@@ -828,7 +827,7 @@ verify_checksums "$PACKAGE_SETTINGS_DRIFT_DIR" || fail 'Settings drift rollback 
 # changed after the inverse enable; the checksummed recovery ledger must stay.
 PACKAGE_SETTINGS_ROLLBACK_DRIFT_DIR="$TEST_TMP/apply-settings-rollback-drift"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_AFTER_DISABLE_SETTINGS_ROUTE_ACTION=android.settings.WIFI_SETTINGS \
 FAKE_AFTER_DISABLE_SETTINGS_ROUTE_VALUE=com.example.settings/.DisabledWifiActivity \
 FAKE_AFTER_ENABLE_SETTINGS_ROUTE_ACTION=android.settings.WIFI_SETTINGS \
@@ -844,7 +843,7 @@ verify_checksums "$PACKAGE_SETTINGS_ROLLBACK_DRIFT_DIR" || fail 'Settings rollba
 # Break caught: accepting a successful command that leaves a package enabled.
 PACKAGE_STILL_ACTIVE_DIR="$TEST_TMP/apply-still-active"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_DISABLE_MODE=still-enabled run_tool --output "$PACKAGE_STILL_ACTIVE_DIR" --yes apply &&
   fail 'apply accepted a package that remained enabled'
 assert_contains "$ERR" 'disable verification failed for com.amazon.android.marketplace'
@@ -856,11 +855,11 @@ assert_not_contains "$(cat "$FAKE_ADB_LOG")" 'shell pm enable --user 0 com.amazo
 # but it must remain unchanged after every user-zero disable.
 PACKAGE_EMPTY_PORT_DIR="$TEST_TMP/apply-empty-persist-port"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_PERSIST_ADB_TCP_PORT= run_tool --output "$PACKAGE_EMPTY_PORT_DIR" --yes apply ||
   fail "apply rejected empty persistent TCP baseline: $ERR"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 PACKAGE_CHANGED_PORT_DIR="$TEST_TMP/apply-changed-persist-port"
 if FAKE_PERSIST_ADB_TCP_PORT= FAKE_AFTER_DISABLE_PERSIST_ADB_TCP_PORT=5555 \
   run_tool --output "$PACKAGE_CHANGED_PORT_DIR" --yes apply; then
@@ -872,7 +871,7 @@ assert_contains "$(cat "$FAKE_ADB_LOG")" 'shell pm enable --user 0 com.amazon.an
 # Break caught: a silent successful disable that has no state effect is rejected.
 PACKAGE_NONLITERAL_DIR="$TEST_TMP/apply-nonliteral"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_DISABLE_MODE=silent-no-effect run_tool --output "$PACKAGE_NONLITERAL_DIR" --yes apply &&
   fail 'apply accepted a silent disable with no state effect'
 assert_contains "$ERR" 'disable verification failed for com.amazon.android.marketplace'
@@ -881,7 +880,7 @@ assert_not_contains "$(cat "$FAKE_ADB_LOG")" 'shell pm enable --user 0 com.amazo
 # Break caught: a later disable error must restore the current batch in reverse order.
 PACKAGE_ERROR_DIR="$TEST_TMP/apply-error"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_DISABLE_FAIL_PACKAGE=com.amazon.bueller.music run_tool --output "$PACKAGE_ERROR_DIR" --yes apply &&
   fail 'apply accepted a failed disable'
 assert_contains "$ERR" 'disable failed for com.amazon.bueller.music'
@@ -897,7 +896,7 @@ awk '
   { print }
 ' "$FAKE_PACKAGE_STATE" > "$FAKE_PACKAGE_STATE.next"
 mv "$FAKE_PACKAGE_STATE.next" "$FAKE_PACKAGE_STATE"
-set_wolf_ready
+set_projectivy_ready
 run_tool --output "$PACKAGE_ABSENT_DIR" --yes apply || fail "apply failed for an already-disabled package: $ERR"
 assert_contains "$(cat "$PACKAGE_ABSENT_DIR/operation-journal.txt")" 'skip com.amazon.android.marketplace'
 assert_not_contains "$(cat "$PACKAGE_ABSENT_DIR/disabled-successfully.txt")" 'com.amazon.android.marketplace'
@@ -906,7 +905,7 @@ assert_not_contains "$(cat "$FAKE_ADB_LOG")" 'pm disable-user --user 0 com.amazo
 # Break caught: a disabled package must appear in the disabled package inventory.
 PACKAGE_MISSING_U_DIR="$TEST_TMP/apply-missing-u"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_DISABLE_MODE=missing-disabled run_tool --output "$PACKAGE_MISSING_U_DIR" --yes apply &&
   fail 'apply accepted a package missing from pm list packages -d'
 assert_contains "$ERR" 'disable verification failed for com.amazon.android.marketplace'
@@ -915,7 +914,7 @@ assert_not_contains "$(cat "$FAKE_ADB_LOG")" 'shell pm enable --user 0 com.amazo
 # Break caught: interruption recovery needs the attempt durable before adb, and each result before the next disable.
 PACKAGE_JOURNAL_DIR="$TEST_TMP/apply-journal"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_REQUIRED_JOURNAL="$PACKAGE_JOURNAL_DIR/operation-journal.txt" \
 FAKE_REQUIRED_JOURNAL_RESULT='success com.amazon.android.marketplace' \
   run_tool --output "$PACKAGE_JOURNAL_DIR" --yes apply || fail "apply did not maintain a durable journal: $ERR"
@@ -929,7 +928,7 @@ verify_checksums "$PACKAGE_JOURNAL_DIR" || fail 'apply did not retain checksumme
 # Break caught: interruption after disable but before a success ledger entry must remain recoverable from its durable attempt.
 PACKAGE_INTERRUPT_DIR="$TEST_TMP/apply-interrupted"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_INTERRUPT_MARKER="$TEST_TMP/interrupt-after-disable" \
   run_tool_interrupted --output "$PACKAGE_INTERRUPT_DIR" --yes apply || true
 assert_contains "$(cat "$PACKAGE_INTERRUPT_DIR/operation-journal.txt")" 'attempt com.amazon.android.marketplace'
@@ -944,7 +943,7 @@ verify_checksums "$PACKAGE_INTERRUPT_DIR" || fail 'interruption reconciliation l
 # successful-disable ledger is pruned must be resumable without a second enable.
 PACKAGE_ENABLE_INTERRUPT_DIR="$TEST_TMP/restore-interrupted-enable"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 run_tool --output "$PACKAGE_ENABLE_INTERRUPT_DIR" --yes apply || fail "apply failed for interrupted-enable test: $ERR"
 ENABLE_INTERRUPT_MARKER="$TEST_TMP/interrupt-after-enable"
 FAKE_INTERRUPT_MARKER="$ENABLE_INTERRUPT_MARKER" \
@@ -966,7 +965,7 @@ verify_checksums "$PACKAGE_ENABLE_INTERRUPT_DIR" || fail 'interrupted-enable rec
 # guards, not the command status alone, determine whether the inverse succeeded.
 PACKAGE_ENABLE_NONZERO_DIR="$TEST_TMP/restore-enable-nonzero"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 run_tool --output "$PACKAGE_ENABLE_NONZERO_DIR" --yes apply || fail "apply failed for nonzero-enable test: $ERR"
 FAKE_ENABLE_ERROR_AFTER_STATE_PACKAGE=com.amazon.bueller.music \
   run_tool restore "$PACKAGE_ENABLE_NONZERO_DIR" || fail "restore rejected verified enable state after nonzero status: $ERR"
@@ -976,13 +975,13 @@ assert_contains "$(cat "$FAKE_ADB_LOG")" 'shell cmd package resolve-activity --b
 assert_contains "$(cat "$FAKE_ADB_LOG")" 'get-state'
 awk '
   /pm enable --user 0/ {
-    if (pending && !(packages && wolf && bluetooth && vpn && home && whisper && settings && usb_adb && network)) exit 1
+    if (pending && !(packages && projectivy && bluetooth && vpn && home && whisper && settings && usb_adb && network)) exit 1
     pending = 1
-    packages = wolf = bluetooth = vpn = home = whisper = settings = usb_adb = network = 0
+    packages = projectivy = bluetooth = vpn = home = whisper = settings = usb_adb = network = 0
     next
   }
   pending && /pm list packages -e/ { packages = 1 }
-  pending && /dumpsys package com.wolf.firelauncher/ { wolf = 1 }
+  pending && /dumpsys package com.spocky.projengmenu/ { projectivy = 1 }
   pending && /settings get global bluetooth_on/ { bluetooth = 1 }
   pending && /settings get secure always_on_vpn_app/ { vpn = 1 }
   pending && /resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME/ { home = 1 }
@@ -990,14 +989,14 @@ awk '
   pending && /resolve-activity --brief -a android.settings.WIFI_SETTINGS/ { settings = 1 }
   pending && /getprop sys.usb.config/ { usb_adb = 1 }
   pending && /get-state/ { network = 1 }
-  END { exit !(pending && packages && wolf && bluetooth && vpn && home && whisper && settings && usb_adb && network) }
+  END { exit !(pending && packages && projectivy && bluetooth && vpn && home && whisper && settings && usb_adb && network) }
 ' "$FAKE_ADB_LOG" || fail 'restore did not run every guard category after each enable'
 
 # Break caught: restore must reload the checksummed audit baseline and run the
 # compact safety guard after each successful enable before pruning its ledger.
 PACKAGE_RESTORE_GUARD_DIR="$TEST_TMP/restore-guard"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 run_tool --output "$PACKAGE_RESTORE_GUARD_DIR" --yes apply || fail "apply failed for restore-guard test: $ERR"
 if FAKE_AFTER_ENABLE_BLUETOOTH_ON=0 run_tool restore "$PACKAGE_RESTORE_GUARD_DIR"; then
   fail 'restore accepted Bluetooth drift after enable'
@@ -1016,7 +1015,7 @@ verify_checksums "$PACKAGE_RESTORE_GUARD_DIR" || fail 'restore guard failure lef
 # and retain its ledger when a route changes immediately after pm enable.
 PACKAGE_RESTORE_SETTINGS_GUARD_DIR="$TEST_TMP/restore-settings-guard"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 run_tool --output "$PACKAGE_RESTORE_SETTINGS_GUARD_DIR" --yes apply ||
   fail "apply failed for Settings restore-guard test: $ERR"
 if FAKE_AFTER_ENABLE_SETTINGS_ROUTE_ACTION=android.settings.WIFI_SETTINGS \
@@ -1033,7 +1032,7 @@ verify_checksums "$PACKAGE_RESTORE_SETTINGS_GUARD_DIR" || fail 'Settings restore
 # Break caught: restore must parse only trusted journal files rather than execute a supplied script, even if an attacker recomputes checksums.
 PACKAGE_TRUST_DIR="$TEST_TMP/apply-restore-trust"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 run_tool --output "$PACKAGE_TRUST_DIR" --yes apply || fail "apply failed for restore trust boundary: $ERR"
 SCRIPT_MARKER="$TEST_TMP/untrusted-restore-script-ran"
 printf 'touch %s\n' "$SCRIPT_MARKER" > "$PACKAGE_TRUST_DIR/restore-user0.sh"
@@ -1053,7 +1052,7 @@ awk '
 # Break caught: stale or tampered journals cannot be trusted for package installation.
 PACKAGE_STALE_DIR="$TEST_TMP/apply-restore-stale"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 run_tool --output "$PACKAGE_STALE_DIR" --yes apply || fail "apply failed for stale-journal test: $ERR"
 printf '%s\n' com.example.untrusted > "$PACKAGE_STALE_DIR/disabled-successfully.txt"
 if run_tool restore "$PACKAGE_STALE_DIR"; then
@@ -1066,7 +1065,7 @@ assert_not_contains "$(cat "$FAKE_ADB_LOG")" 'pm enable'
 # interpreted as a disable/enable ledger, even if its checksums are recomputed.
 PACKAGE_MODE_DIR="$TEST_TMP/apply-restore-mode"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 run_tool --output "$PACKAGE_MODE_DIR" --yes apply || fail "apply failed for package-mode test: $ERR"
 printf '%s\n' 'PACKAGE_OPERATION=unsupported' 'PACKAGE_RESTORE=unsupported' > "$PACKAGE_MODE_DIR/package-mode.txt"
 refresh_checksums "$PACKAGE_MODE_DIR"
@@ -1080,7 +1079,7 @@ assert_not_contains "$(cat "$FAKE_ADB_LOG")" 'pm enable'
 # is no longer observed in the disabled inventory.
 PACKAGE_PRECONDITION_DIR="$TEST_TMP/apply-restore-precondition"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 run_tool --output "$PACKAGE_PRECONDITION_DIR" --yes apply || fail "apply failed for restore-precondition test: $ERR"
 awk '
   $1 == "disabled" && $2 == "com.amazon.android.marketplace" { print "active", $2; next }
@@ -1104,7 +1103,7 @@ unset FAKE_RELEASE
 # Break caught: losing ADB Debugging after a disable must trigger rollback while the transport remains live.
 PACKAGE_ADB_GUARD_DIR="$TEST_TMP/apply-adb-guard"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_AFTER_DISABLE_ADB_ENABLED=0 run_tool --output "$PACKAGE_ADB_GUARD_DIR" --yes apply &&
   fail 'apply accepted a changed adb_enabled setting'
 assert_contains "$ERR" 'guard changed adb_enabled'
@@ -1116,7 +1115,7 @@ assert_contains "$(cat "$PACKAGE_ADB_GUARD_DIR/operation-journal.txt")" 'guard-f
 # itself fails a compact guard. Keep the recovery ledger and publish its path.
 PACKAGE_ROLLBACK_GUARD_DIR="$TEST_TMP/apply-rollback-guard"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_AFTER_DISABLE_ADB_ENABLED=0 \
 FAKE_AFTER_ENABLE_BLUETOOTH_ON=0 \
   run_tool --output "$PACKAGE_ROLLBACK_GUARD_DIR" --yes apply &&
@@ -1131,7 +1130,7 @@ verify_checksums "$PACKAGE_ROLLBACK_GUARD_DIR" || fail 'failed guard rollback le
 # Break caught: a partial rollback must remove each confirmed restore from the ledger and refresh the checksum before trying the next one.
 PACKAGE_PARTIAL_ROLLBACK_DIR="$TEST_TMP/apply-partial-rollback"
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_AFTER_DISABLE_ADB_ENABLED=0 \
 FAKE_AFTER_DISABLE_ADB_ENABLED_AFTER_COUNT=2 \
 FAKE_ENABLE_FAIL_PACKAGE=com.amazon.android.marketplace \
@@ -1141,7 +1140,7 @@ assert_contains "$PARTIAL_LEDGER" 'com.amazon.android.marketplace'
 assert_not_contains "$PARTIAL_LEDGER" 'com.amazon.bueller.music'
 verify_checksums "$PACKAGE_PARTIAL_ROLLBACK_DIR" || fail 'partial rollback left stale checksums'
 
-clear_wolf_ready
+clear_projectivy_ready
 unset FAKE_PACKAGE_STATE FAKE_REQUIRED_JOURNAL FAKE_REQUIRED_JOURNAL_RESULT
 cp "$PACKAGE_ORIGINAL_REMOVE" "$MANIFEST_REMOVE"
 
@@ -1247,107 +1246,107 @@ case "$OUT" in
 esac
 cp "$INVALID_MANIFEST_ORIGINAL" "$MANIFEST_REMOVE"
 
-# Break caught: accepting a fetch from a different Wolf artifact URL.
-reset_wolf_fixture
-FAKE_WOLF_CURL_LOG="$TEST_TMP/wolf-curl-url.log" \
-FAKE_WOLF_CURL_EXPECTED_URL='https://example.invalid/WolfLauncher.apk' \
-  run_wolf && fail 'Wolf accepted a different download URL'
-assert_wolf_not_installed
+# Break caught: accepting a fetch from a different Projectivy artifact URL.
+reset_projectivy_fixture
+FAKE_PROJECTIVY_CURL_LOG="$TEST_TMP/projectivy-curl-url.log" \
+FAKE_PROJECTIVY_CURL_EXPECTED_URL='https://example.invalid/ProjectivyLauncher.apk' \
+  run_projectivy && fail 'Projectivy accepted a different download URL'
+assert_projectivy_not_installed
 
 # Break caught: trusting an artifact whose byte length differs from the pin.
-reset_wolf_fixture
-FAKE_WOLF_CURL_LOG="$TEST_TMP/wolf-curl-size.log" FAKE_WOLF_SIZE=3272500 \
-  run_wolf && fail 'Wolf accepted a different byte count'
-assert_wolf_not_installed
-assert_wolf_download_removed
+reset_projectivy_fixture
+FAKE_PROJECTIVY_CURL_LOG="$TEST_TMP/projectivy-curl-size.log" FAKE_PROJECTIVY_SIZE=11488307 \
+  run_projectivy && fail 'Projectivy accepted a different byte count'
+assert_projectivy_not_installed
+assert_projectivy_download_removed
 
 # Break caught: trusting artifact bytes that do not match the pinned SHA-256.
-reset_wolf_fixture
-FAKE_WOLF_CURL_LOG="$TEST_TMP/wolf-curl-hash.log" FAKE_WOLF_HASH=00 \
-  run_wolf && fail 'Wolf accepted a different APK hash'
-assert_wolf_not_installed
-assert_wolf_download_removed
+reset_projectivy_fixture
+FAKE_PROJECTIVY_CURL_LOG="$TEST_TMP/projectivy-curl-hash.log" FAKE_PROJECTIVY_HASH=00 \
+  run_projectivy && fail 'Projectivy accepted a different APK hash'
+assert_projectivy_not_installed
+assert_projectivy_download_removed
 
 # Break caught: installing an APK with a different package identity.
-reset_wolf_fixture
-FAKE_WOLF_CURL_LOG="$TEST_TMP/wolf-curl-package.log" FAKE_WOLF_PACKAGE=com.example.wolf \
-  run_wolf && fail 'Wolf accepted a different package'
-assert_wolf_not_installed
-assert_wolf_download_removed
+reset_projectivy_fixture
+FAKE_PROJECTIVY_CURL_LOG="$TEST_TMP/projectivy-curl-package.log" FAKE_PROJECTIVY_PACKAGE=com.example.projectivy \
+  run_projectivy && fail 'Projectivy accepted a different package'
+assert_projectivy_not_installed
+assert_projectivy_download_removed
 
-# Break caught: installing a different Wolf version code.
-reset_wolf_fixture
-FAKE_WOLF_CURL_LOG="$TEST_TMP/wolf-curl-version-code.log" FAKE_WOLF_VERSION_CODE=11900121 \
-  run_wolf && fail 'Wolf accepted a different version code'
-assert_wolf_not_installed
+# Break caught: installing a different Projectivy version code.
+reset_projectivy_fixture
+FAKE_PROJECTIVY_CURL_LOG="$TEST_TMP/projectivy-curl-version-code.log" FAKE_PROJECTIVY_VERSION_CODE=102 \
+  run_projectivy && fail 'Projectivy accepted a different version code'
+assert_projectivy_not_installed
 
-# Break caught: installing a different Wolf version name.
-reset_wolf_fixture
-FAKE_WOLF_CURL_LOG="$TEST_TMP/wolf-curl-version-name.log" FAKE_WOLF_VERSION_NAME=0.1.9-other \
-  run_wolf && fail 'Wolf accepted a different version name'
-assert_wolf_not_installed
+# Break caught: installing a different Projectivy version name.
+reset_projectivy_fixture
+FAKE_PROJECTIVY_CURL_LOG="$TEST_TMP/projectivy-curl-version-name.log" FAKE_PROJECTIVY_VERSION_NAME=4.73 \
+  run_projectivy && fail 'Projectivy accepted a different version name'
+assert_projectivy_not_installed
 
 # Break caught: accepting an APK incompatible with the API-25 target.
-reset_wolf_fixture
-FAKE_WOLF_CURL_LOG="$TEST_TMP/wolf-curl-min-sdk-low.log" FAKE_WOLF_MIN_SDK=20 \
-  run_wolf && fail 'Wolf accepted a lower minSdk'
-assert_wolf_not_installed
-reset_wolf_fixture
-FAKE_WOLF_CURL_LOG="$TEST_TMP/wolf-curl-min-sdk-high.log" FAKE_WOLF_MIN_SDK=22 \
-  run_wolf && fail 'Wolf accepted a higher minSdk'
-assert_wolf_not_installed
+reset_projectivy_fixture
+FAKE_PROJECTIVY_CURL_LOG="$TEST_TMP/projectivy-curl-min-sdk-low.log" FAKE_PROJECTIVY_MIN_SDK=20 \
+  run_projectivy && fail 'Projectivy accepted a lower minSdk'
+assert_projectivy_not_installed
+reset_projectivy_fixture
+FAKE_PROJECTIVY_CURL_LOG="$TEST_TMP/projectivy-curl-min-sdk-high.log" FAKE_PROJECTIVY_MIN_SDK=24 \
+  run_projectivy && fail 'Projectivy accepted a higher minSdk'
+assert_projectivy_not_installed
 
 # Break caught: accepting a different target SDK or install location.
-reset_wolf_fixture
-FAKE_WOLF_CURL_LOG="$TEST_TMP/wolf-curl-target-sdk.log" FAKE_WOLF_TARGET_SDK=28 \
-  run_wolf && fail 'Wolf accepted a different targetSdk'
-assert_wolf_not_installed
-reset_wolf_fixture
-FAKE_WOLF_CURL_LOG="$TEST_TMP/wolf-curl-location.log" FAKE_WOLF_INSTALL_LOCATION=auto \
-  run_wolf && fail 'Wolf accepted a different install location'
-assert_wolf_not_installed
+reset_projectivy_fixture
+FAKE_PROJECTIVY_CURL_LOG="$TEST_TMP/projectivy-curl-target-sdk.log" FAKE_PROJECTIVY_TARGET_SDK=28 \
+  run_projectivy && fail 'Projectivy accepted a different targetSdk'
+assert_projectivy_not_installed
+reset_projectivy_fixture
+FAKE_PROJECTIVY_CURL_LOG="$TEST_TMP/projectivy-curl-location.log" FAKE_PROJECTIVY_INSTALL_LOCATION=internalOnly \
+  run_projectivy && fail 'Projectivy accepted a different install location'
+assert_projectivy_not_installed
 
-# Break caught: launching a package activity other than Wolf's launcher entry point.
-reset_wolf_fixture
-FAKE_WOLF_CURL_LOG="$TEST_TMP/wolf-curl-activity.log" FAKE_WOLF_ACTIVITY=.other.Activity \
-  run_wolf && fail 'Wolf accepted a different launchable activity'
-assert_wolf_not_installed
+# Break caught: launching a package activity other than Projectivy's launcher entry point.
+reset_projectivy_fixture
+FAKE_PROJECTIVY_CURL_LOG="$TEST_TMP/projectivy-curl-activity.log" FAKE_PROJECTIVY_ACTIVITY=.other.Activity \
+  run_projectivy && fail 'Projectivy accepted a different launchable activity'
+assert_projectivy_not_installed
 
 # Break caught: accepting an APK without either required signature scheme.
-reset_wolf_fixture
-FAKE_WOLF_CURL_LOG="$TEST_TMP/wolf-curl-v1.log" FAKE_WOLF_V1=false \
-  run_wolf && fail 'Wolf accepted a missing v1 signature'
-assert_wolf_not_installed
-reset_wolf_fixture
-FAKE_WOLF_CURL_LOG="$TEST_TMP/wolf-curl-v2.log" FAKE_WOLF_V2=false \
-  run_wolf && fail 'Wolf accepted a missing v2 signature'
-assert_wolf_not_installed
+reset_projectivy_fixture
+FAKE_PROJECTIVY_CURL_LOG="$TEST_TMP/projectivy-curl-v1.log" FAKE_PROJECTIVY_V1=false \
+  run_projectivy && fail 'Projectivy accepted a missing v1 signature'
+assert_projectivy_not_installed
+reset_projectivy_fixture
+FAKE_PROJECTIVY_CURL_LOG="$TEST_TMP/projectivy-curl-v2.log" FAKE_PROJECTIVY_V2=false \
+  run_projectivy && fail 'Projectivy accepted a missing v2 signature'
+assert_projectivy_not_installed
 
 # Break caught: replacing a signed launcher when signer continuity is broken.
-WOLF_SIGNER_STATE="$TEST_TMP/wolf-signer-state"
-printf '%s\n' '11723945 0.1.7-FireTV' > "$WOLF_SIGNER_STATE"
-reset_wolf_fixture
-FAKE_WOLF_CURL_LOG="$TEST_TMP/wolf-curl-signer.log" FAKE_WOLF_STATE="$WOLF_SIGNER_STATE" \
-FAKE_WOLF_SIGNER=00 run_wolf && fail 'Wolf accepted a different signing certificate'
-assert_wolf_not_installed
-[ "$(cat "$WOLF_SIGNER_STATE")" = '11723945 0.1.7-FireTV' ] || fail 'signer mismatch replaced the existing launcher'
+PROJECTIVY_SIGNER_STATE="$TEST_TMP/projectivy-signer-state"
+printf '%s\n' '11723945 4.72' > "$PROJECTIVY_SIGNER_STATE"
+reset_projectivy_fixture
+FAKE_PROJECTIVY_CURL_LOG="$TEST_TMP/projectivy-curl-signer.log" FAKE_PROJECTIVY_STATE="$PROJECTIVY_SIGNER_STATE" \
+FAKE_PROJECTIVY_SIGNER=00 run_projectivy && fail 'Projectivy accepted a different signing certificate'
+assert_projectivy_not_installed
+[ "$(cat "$PROJECTIVY_SIGNER_STATE")" = '11723945 4.72' ] || fail 'signer mismatch replaced the existing launcher'
 
 # Break caught: omitting -r or accepting an upgrade without exact final identity.
-WOLF_UPGRADE_STATE="$TEST_TMP/wolf-upgrade-state"
-printf '%s\n' '11723945 0.1.7-FireTV' > "$WOLF_UPGRADE_STATE"
-reset_wolf_fixture
-FAKE_WOLF_CURL_LOG="$TEST_TMP/wolf-curl-upgrade.log" FAKE_WOLF_STATE="$WOLF_UPGRADE_STATE" run_wolf ||
-  fail "Wolf upgrade fixture failed: $ERR"
-assert_contains "$OUT" 'WOLF_PREVIOUS_VERSION_CODE=11723945'
-assert_contains "$OUT" 'WOLF_PREVIOUS_VERSION_NAME=0.1.7-FireTV'
+PROJECTIVY_UPGRADE_STATE="$TEST_TMP/projectivy-upgrade-state"
+printf '%s\n' '11723945 4.72' > "$PROJECTIVY_UPGRADE_STATE"
+reset_projectivy_fixture
+FAKE_PROJECTIVY_CURL_LOG="$TEST_TMP/projectivy-curl-upgrade.log" FAKE_PROJECTIVY_STATE="$PROJECTIVY_UPGRADE_STATE" run_projectivy ||
+  fail "Projectivy upgrade fixture failed: $ERR"
+assert_contains "$OUT" 'PROJECTIVY_PREVIOUS_VERSION_CODE=11723945'
+assert_contains "$OUT" 'PROJECTIVY_PREVIOUS_VERSION_NAME=4.72'
 assert_contains "$(cat "$FAKE_ADB_LOG")" 'install -r '
-[ "$(cat "$WOLF_UPGRADE_STATE")" = '11900120 0.1.9-Wolf' ] || fail 'Wolf upgrade did not finish at the pinned identity'
-assert_wolf_download_removed
+[ "$(cat "$PROJECTIVY_UPGRADE_STATE")" = '101 4.74' ] || fail 'Projectivy upgrade did not finish at the pinned identity'
+assert_projectivy_download_removed
 
 # Break caught: verification must report a listener separately from observed
 # end-to-end network remote behavior; an ADB probe cannot prove remote input.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 run_verify || fail "verify rejected the complete safe fixture: $ERR"
 assert_contains "$OUT" 'VERIFY_GATE=PASS'
 assert_contains "$OUT" 'SETTINGS_ROUTES=PASS'
@@ -1391,7 +1390,7 @@ assert_contains "$(cat "$FAKE_ADB_LOG")" 'shell am start -a android.intent.actio
 # Break caught: bringing an existing Settings task forward may resume its last
 # Preferences subpage. The exact CLEAR_TOP flag must produce and focus the root.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_ROOT_REQUIRES_CLEAR_TOP=1 \
   run_verify_settings || fail "verify-settings did not clear a resumed Settings task to root: $ERR"
 assert_contains "$OUT" 'UI_SMOKE=PASS'
@@ -1400,7 +1399,7 @@ assert_contains "$(cat "$FAKE_ADB_LOG")" 'shell am start -a android.intent.actio
 # Status zero and Starting output are insufficient when the platform ignores
 # CLEAR_TOP and keeps the resumed subpage focused.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_ROOT_REQUIRES_CLEAR_TOP=1 FAKE_ROOT_IGNORE_CLEAR_TOP=1 run_verify_settings; then
   fail 'verify-settings accepted an ignored CLEAR_TOP root launch'
 fi
@@ -1411,7 +1410,7 @@ assert_not_contains "$OUT" 'UI_SMOKE=PASS'
 # controller must silently observe that miss, fall back to long-press Home, and
 # require exact HUD focus before inspecting the tile.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_KEY176_NOOP=1 run_verify_settings || fail "verify-settings rejected the working long-press HUD fallback: $ERR"
 assert_contains "$OUT" 'UI_SMOKE=PASS'
 assert_contains "$(cat "$FAKE_ADB_LOG")" 'shell input keyevent --longpress 3'
@@ -1419,7 +1418,7 @@ assert_not_contains "$ERR" 'Settings intermediate focus expected='
 
 # Neither a second no-op nor a wrong focused activity can satisfy HUD entry.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_KEY176_NOOP=1 FAKE_LONGPRESS3_NOOP=1 run_verify_settings; then
   fail 'verify-settings accepted two successful HUD-entry no-ops'
 fi
@@ -1427,7 +1426,7 @@ assert_contains "$ERR" 'HUD entry failed after keyevent 176 and long-press Home'
 assert_contains "$(cat "$FAKE_ADB_LOG")" 'shell input keyevent --longpress 3'
 assert_not_contains "$OUT" 'UI_SMOKE=PASS'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_CURRENT_FOCUS=com.example/.Wrong run_verify_settings; then
   fail 'verify-settings accepted wrong focus after both HUD-entry methods'
 fi
@@ -1438,7 +1437,7 @@ assert_not_contains "$OUT" 'UI_SMOKE=PASS'
 # Break caught: a direct stock-menu action can enter a looping compliance
 # handler. Use only the checked resolver and the exact stock root/menu path.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_STOCK_MENU_STATUS0_ACTION=android.settings.SETTINGS \
   run_verify_settings || fail "verify-settings rejected the stock-menu path: $ERR"
 assert_contains "$OUT" 'UI_SMOKE=PASS'
@@ -1447,7 +1446,7 @@ assert_contains "$(cat "$FAKE_ADB_LOG")" 'shell am start -a android.intent.actio
 
 # The stock-menu path must not try the shell action even when it would error.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_STOCK_MENU_WRONG_ERROR_ACTION=android.settings.SETTINGS \
   run_verify_settings || fail "verify-settings invoked the stock-menu shell action: $ERR"
 assert_not_contains "$(cat "$FAKE_ADB_LOG")" 'shell am start -a android.settings.SETTINGS'
@@ -1455,7 +1454,7 @@ assert_contains "$OUT" 'UI_SMOKE=PASS'
 
 # Shell-safe routes still require a successful direct action start.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_STOCK_MENU_WRONG_ERROR_ACTION=android.settings.WIFI_SETTINGS run_verify_settings; then
   fail 'verify-settings accepted a failed Wi-Fi action start'
 fi
@@ -1465,7 +1464,7 @@ assert_not_contains "$OUT" 'UI_SMOKE=PASS'
 # Break caught: HUD selection proves the user-facing path even when Settings
 # resumes a stock subpage; protected routes must still begin from direct root.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 FAKE_HUD_POST_SELECT_FOCUS=com.amazon.tv.settings.v2/.tv.preferences.PreferencesActivity \
   run_verify_settings || fail "verify-settings rejected a resumed stock HUD subpage: $ERR"
 assert_contains "$OUT" 'UI_SMOKE=PASS'
@@ -1475,14 +1474,14 @@ assert_contains "$(cat "$FAKE_ADB_LOG")" 'shell am start -a android.intent.actio
 # Settings destination; unchanged HUD or an unknown settings.v2 activity is
 # not evidence that the Settings tile worked.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_HUD_POST_SELECT_FOCUS=com.amazon.tv.settings.v2/.hud.HudActivity run_verify_settings; then
   fail 'verify-settings accepted unchanged HUD focus after selecting Settings'
 fi
 assert_contains "$ERR" 'HUD Settings selection did not enter a known stock Settings destination'
 assert_not_contains "$OUT" 'UI_SMOKE=PASS'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_HUD_POST_SELECT_FOCUS=com.amazon.tv.settings.v2/.unknown.UnknownActivity run_verify_settings; then
   fail 'verify-settings accepted an unknown settings.v2 activity after selecting Settings'
 fi
@@ -1492,13 +1491,13 @@ assert_not_contains "$OUT" 'UI_SMOKE=PASS'
 # Break caught: HUD evidence needs the exact usable Settings tile, not merely a
 # HUD focus or a similarly named/disabled node.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_HUD_SETTINGS_TILE=missing run_verify_settings; then
   fail 'verify-settings accepted a HUD without the Settings tile'
 fi
 assert_contains "$ERR" 'HUD Settings tile is missing or unusable'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_HUD_SETTINGS_TILE=nonclickable run_verify_settings; then
   fail 'verify-settings accepted a nonclickable HUD Settings tile'
 fi
@@ -1507,19 +1506,19 @@ assert_contains "$ERR" 'HUD Settings tile is missing or unusable'
 # Break caught: selecting the HUD tile must remain inside an allowed stock
 # Settings task, and deterministic protected navigation requires exact root.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_HUD_POST_SELECT_FOCUS=com.example/.Foreign run_verify_settings; then
   fail 'verify-settings accepted foreign focus after HUD Settings selection'
 fi
 assert_contains "$ERR" 'HUD Settings selection did not enter a known stock Settings destination'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_ROOT_START_RESULT=failure run_verify_settings; then
   fail 'verify-settings accepted failure to launch the stock Settings root'
 fi
 assert_contains "$ERR" 'stock Settings root launch failed'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_ROOT_FOCUS=com.amazon.tv.settings.v2/.tv.preferences.PreferencesActivity run_verify_settings; then
   fail 'verify-settings navigated a protected route without exact stock root focus'
 fi
@@ -1528,7 +1527,7 @@ assert_contains "$ERR" 'Settings intermediate focus expected=com.amazon.tv.launc
 # Break caught: a stale component elsewhere in dumpsys cannot satisfy either
 # exact HUD-entry focus check, and final failure must clean up and return.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_CURRENT_FOCUS=com.example/.Wrong FAKE_UI_STATE="$TEST_TMP/ui-state" run_verify_settings; then
   fail 'verify-settings accepted a wrong current focus'
 fi
@@ -1540,7 +1539,7 @@ assert_not_contains "$OUT" 'UI_SMOKE=PASS'
 # Break caught: a resolver mismatch is a Settings-smoke failure too, so the
 # temporary XML and stock UI must be cleaned up before it returns.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_SETTINGS_ROUTE_ACTION=android.settings.SETTINGS \
   FAKE_SETTINGS_ROUTE_VALUE=com.example/.Wrong run_verify_settings; then
   fail 'verify-settings accepted an unexpected Settings resolver'
@@ -1564,7 +1563,7 @@ assert_contains "$ERR" 'guard missing enabled package: com.amazon.tcomm'
 # Break caught: protected applications are mandatory even when their package
 # name appears outside the generic preserve manifests, if the baseline had it.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 WIREGUARD_AUDIT_DIR="$TEST_TMP/audit-wireguard-present"
 run_tool --output "$WIREGUARD_AUDIT_DIR" audit || fail "WireGuard baseline audit failed: $ERR"
 VERIFY_BASELINE=$WIREGUARD_AUDIT_DIR
@@ -1579,37 +1578,37 @@ fi
 assert_contains "$ERR" 'guard missing enabled package: com.wireguard.android'
 VERIFY_BASELINE=$AUDIT_DIR
 
-# Break caught: Bluetooth and the exact Wolf launcher identity are recovery
+# Break caught: Bluetooth and the exact Projectivy launcher identity are recovery
 # gates, not merely install history.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_BLUETOOTH_ON=0 run_verify; then
   fail 'verify accepted Bluetooth disabled'
 fi
 assert_contains "$ERR" 'verify bluetooth_on expected=1 actual=0'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_CURRENT_FOCUS=com.example/.Wrong run_verify; then
-  fail 'verify accepted a wrong Wolf current focus'
+  fail 'verify accepted a wrong Projectivy current focus'
 fi
-assert_contains "$ERR" 'Wolf Launcher focus expected='
+assert_contains "$ERR" 'Projectivy Launcher focus expected='
 prepare_package_state
-set_wolf_ready
-WOLF_DELAY_FILE="$TEST_TMP/wolf-focus-delay"
-rm -f "$WOLF_DELAY_FILE"
-FAKE_WOLF_FOCUS_DELAY=1 FAKE_WOLF_FOCUS_DELAY_FILE="$WOLF_DELAY_FILE" run_verify ||
-  fail "verify did not wait for delayed Wolf focus: $ERR"
+set_projectivy_ready
+PROJECTIVY_DELAY_FILE="$TEST_TMP/projectivy-focus-delay"
+rm -f "$PROJECTIVY_DELAY_FILE"
+FAKE_PROJECTIVY_FOCUS_DELAY=1 FAKE_PROJECTIVY_FOCUS_DELAY_FILE="$PROJECTIVY_DELAY_FILE" run_verify ||
+  fail "verify did not wait for delayed Projectivy focus: $ERR"
 prepare_package_state
-clear_wolf_ready
+clear_projectivy_ready
 if run_verify; then
-  fail 'verify accepted installed Wolf 0.1.7-FireTV'
+  fail 'verify accepted installed Projectivy 4.72'
 fi
-assert_contains "$ERR" 'guard Wolf version code expected=11900120 actual=11723945'
+assert_contains "$ERR" 'guard Projectivy version code expected=101 actual=11723945'
 
 # Break caught: resolver equality is a contract; a similarly named Settings
 # activity is not a safe substitute.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_SETTINGS_ROUTE_ACTION=android.settings.WIFI_SETTINGS \
   FAKE_SETTINGS_ROUTE_VALUE=com.example.settings/.WifiActivity run_verify; then
   fail 'verify accepted an unexpected Wi-Fi Settings resolver'
@@ -1620,13 +1619,13 @@ assert_contains "$ERR" 'Settings resolver changed from baseline expected=com.ama
 # particularly important for Developer Options and the permission-protected
 # stock-menu paths.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_UI_EMPTY_ACTION=android.settings.APPLICATION_DEVELOPMENT_SETTINGS run_verify_settings; then
   fail 'verify-settings accepted an unrendered Developer Options screen'
 fi
 assert_contains "$ERR" 'Settings UI hierarchy was empty: android.settings.APPLICATION_DEVELOPMENT_SETTINGS'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_UI_EMPTY_ACTION=android.settings.ACCESSIBILITY_SETTINGS run_verify_settings; then
   fail 'verify-settings accepted an unrendered stock-menu Accessibility screen'
 fi
@@ -1635,43 +1634,43 @@ assert_contains "$ERR" 'Settings UI hierarchy was empty: android.settings.ACCESS
 # Break caught: ADB persistence values are compared against the live Fire OS
 # baseline. development_settings_enabled is legitimately null on this build.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_ADB_ENABLED=0 run_verify; then
   fail 'verify accepted changed adb_enabled'
 fi
 assert_contains "$ERR" 'verify adb_enabled expected=1 actual=0'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_DEVELOPMENT_SETTINGS_ENABLED=1 run_verify; then
   fail 'verify accepted a changed development_settings_enabled baseline'
 fi
 assert_contains "$ERR" 'verify development_settings_enabled expected=null actual=1'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_INIT_SVC_ADBD=stopped run_verify; then
   fail 'verify accepted a stopped adbd'
 fi
 assert_contains "$ERR" 'verify adbd is not running'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_PERSIST_USB_CONFIG=mtp run_verify; then
   fail 'verify accepted a persistent USB configuration without adb'
 fi
 assert_contains "$ERR" 'verify requires USB configuration containing adb: mtp'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_SYS_USB_CONFIG=mtp run_verify; then
   fail 'verify accepted a current USB configuration without adb'
 fi
 assert_contains "$ERR" 'verify requires USB configuration containing adb: mtp'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_SERVICE_ADB_TCP_PORT=5556 run_verify; then
   fail 'verify accepted a changed configured TCP ADB port'
 fi
 assert_contains "$ERR" 'verify service.adb.tcp.port expected=5555 actual=5556'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_ADB_STATE=offline run_verify; then
   fail 'verify accepted an unreachable TCP 5555 transport'
 fi
@@ -1680,25 +1679,25 @@ assert_contains "$ERR" 'verify TCP 5555 is not reachable: offline'
 # Break caught: locale, WireGuard continuity, and tun0 must not silently drift
 # across a debloat operation.
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_PERSIST_SYS_LOCALE=fr-FR run_verify; then
   fail 'verify accepted a changed locale'
 fi
 assert_contains "$ERR" 'verify locale expected=en-US actual=fr-FR'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_ALWAYS_ON_VPN_APP=none run_verify; then
   fail 'verify accepted changed WireGuard Always-on application'
 fi
 assert_contains "$ERR" 'verify always_on_vpn_app expected=com.wireguard.android actual=null'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_ALWAYS_ON_VPN_LOCKDOWN=0 run_verify; then
   fail 'verify accepted changed WireGuard lockdown'
 fi
 assert_contains "$ERR" 'verify always_on_vpn_lockdown expected=1 actual=0'
 prepare_package_state
-set_wolf_ready
+set_projectivy_ready
 if FAKE_TUN0=absent run_verify; then
   fail 'verify accepted changed tun0 presence'
 fi
@@ -1745,7 +1744,7 @@ for documentation in README.md NOTICE.md SECURITY.md docs/MODEL-SAFETY.md \
   assert_file "$ROOT/$documentation"
 done
 
-clear_wolf_ready
+clear_projectivy_ready
 unset FAKE_PACKAGE_STATE FAKE_SETTINGS_ROUTE_ACTION FAKE_SETTINGS_ROUTE_VALUE FAKE_UI_EMPTY_ACTION
 
 [ "$(wc -l < "$MANIFEST_REMOVE" | tr -d ' ')" = 27 ] || fail 'test run changed the exact 27-package required manifest'
@@ -1755,6 +1754,6 @@ python3 -B "$ROOT/tests/test-atomic-rename.py"
 sh "$ROOT/tests/test-deploy-static.sh"
 sh "$ROOT/tests/test-deploy-progress.sh"
 sh "$ROOT/tests/test-bounded-command.sh"
-sh "$ROOT/tests/test-bundled-wolf.sh"
+sh "$ROOT/tests/test-projectivy-source.sh"
 
 printf '%s\n' 'PASS: target gate tests'

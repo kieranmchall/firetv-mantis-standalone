@@ -32,8 +32,8 @@ make_state() {
 
 run_apply() {
   case_name=$1
-  FAKE_PACKAGE_STATE="$state" FAKE_WOLF_INSTALLED_VERSION_CODE=11900120 \
-  FAKE_WOLF_INSTALLED_VERSION_NAME=0.1.9-Wolf \
+  FAKE_PACKAGE_STATE="$state" FAKE_PROJECTIVY_INSTALLED_VERSION_CODE=101 \
+  FAKE_PROJECTIVY_INSTALLED_VERSION_NAME=4.74 \
     "$root/scripts/mantis-tool.sh" --adb "$fixture" --serial usb-primary \
       --network-serial network-check:5555 --output "$test_dir/$case_name" \
       --yes apply > "$test_dir/$case_name.out" 2> "$test_dir/$case_name.err" || {
@@ -68,8 +68,8 @@ grep -Fqx 'com.amazon.amazonvideo.livingroom' "$test_dir/present-prime/disabled-
   exit 1
 }
 
-FAKE_PACKAGE_STATE="$state" FAKE_WOLF_INSTALLED_VERSION_CODE=11900120 \
-FAKE_WOLF_INSTALLED_VERSION_NAME=0.1.9-Wolf \
+FAKE_PACKAGE_STATE="$state" FAKE_PROJECTIVY_INSTALLED_VERSION_CODE=101 \
+FAKE_PROJECTIVY_INSTALLED_VERSION_NAME=4.74 \
   "$root/scripts/mantis-tool.sh" --adb "$fixture" --serial usb-primary \
     --network-serial network-check:5555 restore "$test_dir/present-prime" \
     > "$test_dir/restore.out" 2> "$test_dir/restore.err" || {

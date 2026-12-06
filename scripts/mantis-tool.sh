@@ -20,7 +20,7 @@ MANIFEST_DIR=$SCRIPT_DIR/../manifests
 . "$SCRIPT_DIR/adb-transport.sh"
 
 usage() {
-  printf '%s\n' 'usage: mantis-tool.sh [--adb PATH] [--curl PATH] [--aapt PATH] [--apksigner PATH] [--sha256 PATH] --serial SERIAL [--network-serial SERIAL:5555] [--baseline AUDIT_DIRECTORY] [--output DIR] [--yes] audit|plan|apply|install-wolf|restore BACKUP_DIRECTORY|verify|verify-settings' >&2
+  printf '%s\n' 'usage: mantis-tool.sh [--adb PATH] [--curl PATH] [--aapt PATH] [--apksigner PATH] [--sha256 PATH] --serial SERIAL [--network-serial SERIAL:5555] [--baseline AUDIT_DIRECTORY] [--output DIR] [--yes] audit|plan|apply|install-projectivy|restore BACKUP_DIRECTORY|verify|verify-settings' >&2
 }
 
 while [ "$#" -gt 0 ]; do
@@ -707,38 +707,38 @@ read_adb_transport() {
   GUARD_VALUE=$NORMALIZED
 }
 
-require_wolf_version() {
-  read_shell dumpsys package "$WOLF_PACKAGE" || {
-    printf '%s\n' 'guard could not inspect Wolf Launcher' >&2
+require_projectivy_version() {
+  read_shell dumpsys package "$PROJECTIVY_PACKAGE" || {
+    printf '%s\n' 'guard could not inspect Projectivy Launcher' >&2
     return 1
   }
-  wolf_print_installed_identity "$ACTUAL"
-  [ "$WOLF_INSTALLED_VERSION_CODE" = "$WOLF_VERSION_CODE" ] || {
-    printf 'guard Wolf version code expected=%s actual=%s\n' "$WOLF_VERSION_CODE" "$WOLF_INSTALLED_VERSION_CODE" >&2
+  projectivy_print_installed_identity "$ACTUAL"
+  [ "$PROJECTIVY_INSTALLED_VERSION_CODE" = "$PROJECTIVY_VERSION_CODE" ] || {
+    printf 'guard Projectivy version code expected=%s actual=%s\n' "$PROJECTIVY_VERSION_CODE" "$PROJECTIVY_INSTALLED_VERSION_CODE" >&2
     return 1
   }
-  [ "$WOLF_INSTALLED_VERSION_NAME" = "$WOLF_VERSION_NAME" ] || {
-    printf 'guard Wolf version name expected=%s actual=%s\n' "$WOLF_VERSION_NAME" "$WOLF_INSTALLED_VERSION_NAME" >&2
+  [ "$PROJECTIVY_INSTALLED_VERSION_NAME" = "$PROJECTIVY_VERSION_NAME" ] || {
+    printf 'guard Projectivy version name expected=%s actual=%s\n' "$PROJECTIVY_VERSION_NAME" "$PROJECTIVY_INSTALLED_VERSION_NAME" >&2
     return 1
   }
 }
 
-require_wolf_ready() {
-  require_wolf_version || return 1
-  wolf_launch=$(adb_shell am start -n "$WOLF_COMPONENT") || {
-    printf '%s\n' 'Wolf Launcher direct launch failed' >&2
+require_projectivy_ready() {
+  require_projectivy_version || return 1
+  projectivy_launch=$(adb_shell am start -n "$PROJECTIVY_COMPONENT") || {
+    printf '%s\n' 'Projectivy Launcher direct launch failed' >&2
     return 1
   }
-  case "$wolf_launch" in
+  case "$projectivy_launch" in
     *'Starting: Intent'*) ;;
-    *) printf '%s\n' 'Wolf Launcher direct launch did not report a launch intent' >&2; return 1 ;;
+    *) printf '%s\n' 'Projectivy Launcher direct launch did not report a launch intent' >&2; return 1 ;;
   esac
-  wolf_try=0
+  projectivy_try=0
   while :; do
     read_shell dumpsys window windows || return 1
-    wolf_focus=$(printf '%s\n' "$ACTUAL" | sed -n 's/.*mCurrentFocus=Window{[^ ]* [^ ]* \([^} ]*\).*/\1/p' | head -n 1)
-    case "$wolf_focus" in "$WOLF_COMPONENT"|"$WOLF_PACKAGE/$WOLF_PACKAGE.${WOLF_ACTIVITY#*.}") break ;; esac
-    wolf_try=$((wolf_try + 1)); [ "$wolf_try" -lt 3 ] || { printf 'Wolf Launcher focus expected=%s actual=%s\n' "$WOLF_COMPONENT" "$wolf_focus" >&2; return 1; }
+    projectivy_focus=$(printf '%s\n' "$ACTUAL" | sed -n 's/.*mCurrentFocus=Window{[^ ]* [^ ]* \([^} ]*\).*/\1/p' | head -n 1)
+    case "$projectivy_focus" in "$PROJECTIVY_COMPONENT"|"$PROJECTIVY_PACKAGE/.ui.home.MainActivity") break ;; esac
+    projectivy_try=$((projectivy_try + 1)); [ "$projectivy_try" -lt 3 ] || { printf 'Projectivy Launcher focus expected=%s actual=%s\n' "$PROJECTIVY_COMPONENT" "$projectivy_focus" >&2; return 1; }
     sleep 1
   done
 }
@@ -903,7 +903,7 @@ verify() {
   verify_backup_integrity "$BASELINE" || { printf '%s\n' 'baseline integrity verification failed' >&2; exit 1; }
   load_baseline_active_packages "$BASELINE" || exit 1
   verify_active_packages || exit 1
-  require_wolf_ready || exit 1
+  require_projectivy_ready || exit 1
   read_guard_value bluetooth_on settings get global bluetooth_on || exit 1
   [ "$GUARD_VALUE" = 1 ] || {
     printf 'verify bluetooth_on expected=1 actual=%s\n' "$GUARD_VALUE" >&2
@@ -1283,7 +1283,7 @@ capture_guard_baseline() {
   active_package_list || return 1
   GUARD_BASELINE_ACTIVE_PACKAGES=$ACTIVE_PACKAGES
   require_preserved_active_packages "$ACTIVE_PACKAGES" || return 1
-  require_wolf_ready || return 1
+  require_projectivy_ready || return 1
   read_guard_value bluetooth_on settings get global bluetooth_on || return 1
   GUARD_BLUETOOTH_ON=$GUARD_VALUE
   [ "$GUARD_BLUETOOTH_ON" = 1 ] || { printf 'guard bluetooth_on expected=1 actual=%s\n' "$GUARD_BLUETOOTH_ON" >&2; return 1; }
@@ -1405,7 +1405,7 @@ guard_unchanged_value() {
 compact_guard() {
   active_package_list || return 1
   require_preserved_active_packages "$ACTIVE_PACKAGES" || return 1
-  require_wolf_version || return 1
+  require_projectivy_version || return 1
   guard_unchanged_value bluetooth_on "$GUARD_BLUETOOTH_ON" settings get global bluetooth_on || return 1
   guard_unchanged_value locale "$GUARD_LOCALE" getprop persist.sys.locale || return 1
   guard_unchanged_value system_locales "$GUARD_SYSTEM_LOCALES" getprop system_locales || return 1
@@ -1767,7 +1767,7 @@ apply() {
   require_target
   validate_manifests
   require_package_state_capability
-  require_wolf_ready || exit 1
+  require_projectivy_ready || exit 1
   capture_guard_baseline || exit 1
   GUARD_BASELINE_TUN0_STATE=$GUARD_TUN0_STATE
   script_dir=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
@@ -1892,111 +1892,111 @@ restore_backup() {
   printf '%s\n' 'RESTORE=PASS'
 }
 
-WOLF_URL=https://archive.org/download/wolf-launcher-0.1.9-wolf_202110/WolfLauncher_0.1.9-Wolf.apk
-WOLF_SIZE=3272501
-WOLF_APK_SHA256=d03ed56bb5564aa5b3e668831484917616510b02db4dde6a813d49a352054d05
-WOLF_PACKAGE=com.wolf.firelauncher
-WOLF_VERSION_CODE=11900120
-WOLF_VERSION_NAME=0.1.9-Wolf
-WOLF_MIN_SDK=21
-WOLF_TARGET_SDK=29
-WOLF_INSTALL_LOCATION=internalOnly
-WOLF_ACTIVITY=.screens.launcher.LauncherActivity
-WOLF_COMPONENT=$WOLF_PACKAGE/$WOLF_ACTIVITY
-WOLF_CERT_SHA256=ea1270015ddbc06fd3b57b06b123c8c828ed5f76193611a18e8bd1fa7037819b
+PROJECTIVY_URL=https://github.com/spocky/miproja1/releases/download/4.74/ProjectivyLauncher-4.74-c101-xda-release.apk
+PROJECTIVY_SIZE=11488308
+PROJECTIVY_APK_SHA256=754b13d8ed9cf12d1b42c99c0e79c41a61e4516ec36d0710ce3d8f6283e509fc
+PROJECTIVY_PACKAGE=com.spocky.projengmenu
+PROJECTIVY_VERSION_CODE=101
+PROJECTIVY_VERSION_NAME=4.74
+PROJECTIVY_MIN_SDK=23
+PROJECTIVY_TARGET_SDK=37
+PROJECTIVY_INSTALL_LOCATION=auto
+PROJECTIVY_ACTIVITY=com.spocky.projengmenu.ui.home.MainActivity
+PROJECTIVY_COMPONENT=$PROJECTIVY_PACKAGE/$PROJECTIVY_ACTIVITY
+PROJECTIVY_CERT_SHA256=f6697bf4082ee97511e4de07863193884a015b7ab5860430321bda1042b0aadd
 
-wolf_fail() {
-  printf 'Wolf verification failed: %s\n' "$1" >&2
+projectivy_fail() {
+  printf 'Projectivy verification failed: %s\n' "$1" >&2
   exit 1
 }
 
-wolf_print_installed_identity() {
-  wolf_package_dump=$1
-  WOLF_INSTALLED_VERSION_CODE=$(printf '%s\n' "$wolf_package_dump" | sed -n 's/.*versionCode=\([0-9][0-9]*\).*/\1/p' | head -n 1)
-  WOLF_INSTALLED_VERSION_NAME=$(printf '%s\n' "$wolf_package_dump" | sed -n 's/^[[:space:]]*versionName=\(.*\)$/\1/p' | head -n 1)
+projectivy_print_installed_identity() {
+  projectivy_package_dump=$1
+  PROJECTIVY_INSTALLED_VERSION_CODE=$(printf '%s\n' "$projectivy_package_dump" | sed -n 's/.*versionCode=\([0-9][0-9]*\).*/\1/p' | head -n 1)
+  PROJECTIVY_INSTALLED_VERSION_NAME=$(printf '%s\n' "$projectivy_package_dump" | sed -n 's/^[[:space:]]*versionName=\(.*\)$/\1/p' | head -n 1)
 }
 
-install_wolf() {
+install_projectivy() {
   require_target
-  WOLF_TMP=$(mktemp -d "${TMPDIR:-/tmp}/wolf-launcher.XXXXXX") || {
-    printf '%s\n' 'unable to create a temporary Wolf download directory' >&2
+  PROJECTIVY_TMP=$(mktemp -d "${TMPDIR:-/tmp}/projectivy-launcher.XXXXXX") || {
+    printf '%s\n' 'unable to create a temporary Projectivy download directory' >&2
     exit 1
   }
-  trap 'rm -rf "$WOLF_TMP"' EXIT HUP INT TERM
-  wolf_apk=$WOLF_TMP/WolfLauncher_0.1.9-Wolf.apk
+  trap 'rm -rf "$PROJECTIVY_TMP"' EXIT HUP INT TERM
+  projectivy_apk=$PROJECTIVY_TMP/ProjectivyLauncher-4.74-c101-xda-release.apk
 
-  "$CURL" --fail --location --silent --show-error --connect-timeout 15 --max-time 180 --output "$wolf_apk" "$WOLF_URL" || wolf_fail 'download failed'
-  wolf_bytes=$(wc -c < "$wolf_apk" | tr -d '[:space:]')
-  [ "$wolf_bytes" = "$WOLF_SIZE" ] || wolf_fail "byte count expected=$WOLF_SIZE actual=$wolf_bytes"
+  "$CURL" --fail --location --silent --show-error --connect-timeout 15 --max-time 180 --output "$projectivy_apk" "$PROJECTIVY_URL" || projectivy_fail 'download failed'
+  projectivy_bytes=$(wc -c < "$projectivy_apk" | tr -d '[:space:]')
+  [ "$projectivy_bytes" = "$PROJECTIVY_SIZE" ] || projectivy_fail "byte count expected=$PROJECTIVY_SIZE actual=$projectivy_bytes"
   if [ -n "$SHA256_TOOL" ]; then
-    wolf_hash=$("$SHA256_TOOL" "$wolf_apk" | awk '{print $1}')
+    projectivy_hash=$("$SHA256_TOOL" "$projectivy_apk" | awk '{print $1}')
   elif command -v sha256sum >/dev/null 2>&1; then
-    wolf_hash=$(sha256sum "$wolf_apk" | awk '{print $1}')
+    projectivy_hash=$(sha256sum "$projectivy_apk" | awk '{print $1}')
   else
-    wolf_hash=$(shasum -a 256 "$wolf_apk" | awk '{print $1}')
+    projectivy_hash=$(shasum -a 256 "$projectivy_apk" | awk '{print $1}')
   fi
-  [ "$wolf_hash" = "$WOLF_APK_SHA256" ] || wolf_fail 'APK SHA-256 does not match the pin'
+  [ "$projectivy_hash" = "$PROJECTIVY_APK_SHA256" ] || projectivy_fail 'APK SHA-256 does not match the pin'
 
-  wolf_badging=$("$AAPT" dump badging "$wolf_apk") || wolf_fail 'aapt badging inspection failed'
-  wolf_package_line=$(printf '%s\n' "$wolf_badging" | sed -n '/^package: /p' | head -n 1)
-  wolf_package=$(apk_badging_value "$wolf_package_line" name)
-  wolf_version_code=$(apk_badging_value "$wolf_package_line" versionCode)
-  wolf_version_name=$(apk_badging_value "$wolf_package_line" versionName)
-  wolf_min_sdk=$(printf '%s\n' "$wolf_badging" | sed -n "s/^sdkVersion:'\\([^']*\\)'.*/\\1/p" | head -n 1)
-  wolf_target_sdk=$(printf '%s\n' "$wolf_badging" | sed -n "s/^targetSdkVersion:'\\([^']*\\)'.*/\\1/p" | head -n 1)
-  wolf_install_location=$(printf '%s\n' "$wolf_badging" | sed -n "s/^install-location:'\\([^']*\\)'.*/\\1/p" | head -n 1)
-  wolf_activity_line=$(printf '%s\n' "$wolf_badging" | sed -n '/^launchable-activity: /p' | head -n 1)
-  wolf_activity=$(apk_badging_value "$wolf_activity_line" name)
-  [ "$wolf_package" = "$WOLF_PACKAGE" ] || wolf_fail "package expected=$WOLF_PACKAGE actual=$wolf_package"
-  [ "$wolf_version_code" = "$WOLF_VERSION_CODE" ] || wolf_fail "version code expected=$WOLF_VERSION_CODE actual=$wolf_version_code"
-  [ "$wolf_version_name" = "$WOLF_VERSION_NAME" ] || wolf_fail "version name expected=$WOLF_VERSION_NAME actual=$wolf_version_name"
-  [ "$wolf_min_sdk" = "$WOLF_MIN_SDK" ] || wolf_fail "minSdk expected=$WOLF_MIN_SDK actual=$wolf_min_sdk"
-  [ "$wolf_target_sdk" = "$WOLF_TARGET_SDK" ] || wolf_fail "targetSdk expected=$WOLF_TARGET_SDK actual=$wolf_target_sdk"
-  [ "$wolf_install_location" = "$WOLF_INSTALL_LOCATION" ] || wolf_fail "install location expected=$WOLF_INSTALL_LOCATION actual=$wolf_install_location"
-  case "$wolf_activity" in
-    "$WOLF_ACTIVITY"|"$WOLF_PACKAGE$WOLF_ACTIVITY") ;;
-    *) wolf_fail "activity expected=$WOLF_ACTIVITY actual=$wolf_activity" ;;
+  projectivy_badging=$("$AAPT" dump badging "$projectivy_apk") || projectivy_fail 'aapt badging inspection failed'
+  projectivy_package_line=$(printf '%s\n' "$projectivy_badging" | sed -n '/^package: /p' | head -n 1)
+  projectivy_package=$(apk_badging_value "$projectivy_package_line" name)
+  projectivy_version_code=$(apk_badging_value "$projectivy_package_line" versionCode)
+  projectivy_version_name=$(apk_badging_value "$projectivy_package_line" versionName)
+  projectivy_min_sdk=$(printf '%s\n' "$projectivy_badging" | sed -n "s/^sdkVersion:'\\([^']*\\)'.*/\\1/p" | head -n 1)
+  projectivy_target_sdk=$(printf '%s\n' "$projectivy_badging" | sed -n "s/^targetSdkVersion:'\\([^']*\\)'.*/\\1/p" | head -n 1)
+  projectivy_install_location=$(printf '%s\n' "$projectivy_badging" | sed -n "s/^install-location:'\\([^']*\\)'.*/\\1/p" | head -n 1)
+  projectivy_activity_line=$(printf '%s\n' "$projectivy_badging" | sed -n '/^launchable-activity: /p' | head -n 1)
+  projectivy_activity=$(apk_badging_value "$projectivy_activity_line" name)
+  [ "$projectivy_package" = "$PROJECTIVY_PACKAGE" ] || projectivy_fail "package expected=$PROJECTIVY_PACKAGE actual=$projectivy_package"
+  [ "$projectivy_version_code" = "$PROJECTIVY_VERSION_CODE" ] || projectivy_fail "version code expected=$PROJECTIVY_VERSION_CODE actual=$projectivy_version_code"
+  [ "$projectivy_version_name" = "$PROJECTIVY_VERSION_NAME" ] || projectivy_fail "version name expected=$PROJECTIVY_VERSION_NAME actual=$projectivy_version_name"
+  [ "$projectivy_min_sdk" = "$PROJECTIVY_MIN_SDK" ] || projectivy_fail "minSdk expected=$PROJECTIVY_MIN_SDK actual=$projectivy_min_sdk"
+  [ "$projectivy_target_sdk" = "$PROJECTIVY_TARGET_SDK" ] || projectivy_fail "targetSdk expected=$PROJECTIVY_TARGET_SDK actual=$projectivy_target_sdk"
+  [ "$projectivy_install_location" = "$PROJECTIVY_INSTALL_LOCATION" ] || projectivy_fail "install location expected=$PROJECTIVY_INSTALL_LOCATION actual=$projectivy_install_location"
+  case "$projectivy_activity" in
+    "$PROJECTIVY_ACTIVITY"|"$PROJECTIVY_PACKAGE$PROJECTIVY_ACTIVITY") ;;
+    *) projectivy_fail "activity expected=$PROJECTIVY_ACTIVITY actual=$projectivy_activity" ;;
   esac
 
-  wolf_signatures=$("$APKSIGNER" verify --verbose --print-certs "$wolf_apk") || wolf_fail 'apksigner verification failed'
-  case "$wolf_signatures" in
+  projectivy_signatures=$("$APKSIGNER" verify --verbose --print-certs "$projectivy_apk") || projectivy_fail 'apksigner verification failed'
+  case "$projectivy_signatures" in
     *'Verified using v1 scheme (JAR signing): true'*) ;;
-    *) wolf_fail 'v1 signature verification is missing' ;;
+    *) projectivy_fail 'v1 signature verification is missing' ;;
   esac
-  case "$wolf_signatures" in
+  case "$projectivy_signatures" in
     *'Verified using v2 scheme (APK Signature Scheme v2): true'*) ;;
-    *) wolf_fail 'v2 signature verification is missing' ;;
+    *) projectivy_fail 'v2 signature verification is missing' ;;
   esac
-  wolf_cert=$(printf '%s\n' "$wolf_signatures" | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p' | tr -d ' :\r' | tr '[:upper:]' '[:lower:]')
-  [ "$wolf_cert" = "$WOLF_CERT_SHA256" ] || wolf_fail 'signer certificate SHA-256 does not match the pin'
-  printf '%s\n' 'WOLF_VERIFY=PASS'
-  printf '%s\n' 'WOLF_CHECK_SCOPE=integrity and signer continuity only; publisher authenticity and malware safety are not established'
+  projectivy_cert=$(printf '%s\n' "$projectivy_signatures" | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p' | tr -d ' :\r' | tr '[:upper:]' '[:lower:]')
+  [ "$projectivy_cert" = "$PROJECTIVY_CERT_SHA256" ] || projectivy_fail 'signer certificate SHA-256 does not match the pin'
+  printf '%s\n' 'PROJECTIVY_VERIFY=PASS'
+  printf '%s\n' 'PROJECTIVY_CHECK_SCOPE=integrity and signer continuity only; publisher authenticity and malware safety are not established'
 
-  if read_shell dumpsys package "$WOLF_PACKAGE"; then
-    wolf_print_installed_identity "$ACTUAL"
-    if [ -n "$WOLF_INSTALLED_VERSION_CODE" ] && [ -n "$WOLF_INSTALLED_VERSION_NAME" ]; then
-      printf 'WOLF_PREVIOUS_VERSION_CODE=%s\n' "$WOLF_INSTALLED_VERSION_CODE"
-      printf 'WOLF_PREVIOUS_VERSION_NAME=%s\n' "$WOLF_INSTALLED_VERSION_NAME"
+  if read_shell dumpsys package "$PROJECTIVY_PACKAGE"; then
+    projectivy_print_installed_identity "$ACTUAL"
+    if [ -n "$PROJECTIVY_INSTALLED_VERSION_CODE" ] && [ -n "$PROJECTIVY_INSTALLED_VERSION_NAME" ]; then
+      printf 'PROJECTIVY_PREVIOUS_VERSION_CODE=%s\n' "$PROJECTIVY_INSTALLED_VERSION_CODE"
+      printf 'PROJECTIVY_PREVIOUS_VERSION_NAME=%s\n' "$PROJECTIVY_INSTALLED_VERSION_NAME"
     fi
   fi
-  wolf_install=$(adb_cmd install -r "$wolf_apk") || wolf_fail 'adb install -r failed'
-  case "$wolf_install" in
+  projectivy_install=$(adb_cmd install -r "$projectivy_apk") || projectivy_fail 'adb install -r failed'
+  case "$projectivy_install" in
     *Success*) ;;
-    *) wolf_fail 'adb install -r did not report Success' ;;
+    *) projectivy_fail 'adb install -r did not report Success' ;;
   esac
-  read_shell dumpsys package "$WOLF_PACKAGE" || wolf_fail 'installed package readback failed'
-  wolf_print_installed_identity "$ACTUAL"
-  [ "$WOLF_INSTALLED_VERSION_CODE" = "$WOLF_VERSION_CODE" ] || wolf_fail "installed version code expected=$WOLF_VERSION_CODE actual=$WOLF_INSTALLED_VERSION_CODE"
-  [ "$WOLF_INSTALLED_VERSION_NAME" = "$WOLF_VERSION_NAME" ] || wolf_fail "installed version name expected=$WOLF_VERSION_NAME actual=$WOLF_INSTALLED_VERSION_NAME"
-  printf 'WOLF_INSTALLED_VERSION_CODE=%s\n' "$WOLF_INSTALLED_VERSION_CODE"
-  printf 'WOLF_INSTALLED_VERSION_NAME=%s\n' "$WOLF_INSTALLED_VERSION_NAME"
-  wolf_launch=$(adb_shell am start -n "$WOLF_COMPONENT") || wolf_fail 'direct launcher start failed'
-  case "$wolf_launch" in
+  read_shell dumpsys package "$PROJECTIVY_PACKAGE" || projectivy_fail 'installed package readback failed'
+  projectivy_print_installed_identity "$ACTUAL"
+  [ "$PROJECTIVY_INSTALLED_VERSION_CODE" = "$PROJECTIVY_VERSION_CODE" ] || projectivy_fail "installed version code expected=$PROJECTIVY_VERSION_CODE actual=$PROJECTIVY_INSTALLED_VERSION_CODE"
+  [ "$PROJECTIVY_INSTALLED_VERSION_NAME" = "$PROJECTIVY_VERSION_NAME" ] || projectivy_fail "installed version name expected=$PROJECTIVY_VERSION_NAME actual=$PROJECTIVY_INSTALLED_VERSION_NAME"
+  printf 'PROJECTIVY_INSTALLED_VERSION_CODE=%s\n' "$PROJECTIVY_INSTALLED_VERSION_CODE"
+  printf 'PROJECTIVY_INSTALLED_VERSION_NAME=%s\n' "$PROJECTIVY_INSTALLED_VERSION_NAME"
+  projectivy_launch=$(adb_shell am start -n "$PROJECTIVY_COMPONENT") || projectivy_fail 'direct launcher start failed'
+  case "$projectivy_launch" in
     *'Starting: Intent'*) ;;
-    *) wolf_fail 'direct launcher start did not report a launch intent' ;;
+    *) projectivy_fail 'direct launcher start did not report a launch intent' ;;
   esac
-  printf '%s\n' 'WOLF_DIRECT_LAUNCH=PASS'
-  printf '%s\n' 'WOLF_INSTALL=PASS'
+  printf '%s\n' 'PROJECTIVY_DIRECT_LAUNCH=PASS'
+  printf '%s\n' 'PROJECTIVY_INSTALL=PASS'
 }
 
 case "$COMMAND" in
@@ -2010,9 +2010,9 @@ case "$COMMAND" in
     [ "$YES" = yes ] || { printf '%s\n' '--yes is required for apply' >&2; exit 64; }
     apply
     ;;
-  install-wolf)
-    [ "$YES" = yes ] || { printf '%s\n' '--yes is required for install-wolf' >&2; exit 64; }
-    install_wolf
+  install-projectivy)
+    [ "$YES" = yes ] || { printf '%s\n' '--yes is required for install-projectivy' >&2; exit 64; }
+    install_projectivy
     ;;
   restore)
     restore_backup

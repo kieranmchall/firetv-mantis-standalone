@@ -210,7 +210,7 @@ qa() {
     package_enabled "$package" || fail "$phase essential state $package"
   done
   home=$(adb_shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tr -d '\r' | tail -n 1)
-  [ "$home" = 'com.wolf.firelauncher/.screens.launcher.LauncherActivity' ] || fail "$phase Wolf resolver"
+  [ "$home" = 'com.spocky.projengmenu/.ui.home.MainActivity' ] || fail "$phase Projectivy resolver"
   settings_routes_qa
   "$HERE/mantis-tool.sh" --adb "$ADB" --serial "$SERIAL" --output "$RUN_DIR" verify-settings || fail "$phase Settings HUD/UI smoke"
   [ "$(adb_shell settings get global adb_enabled | tr -d '\r')" = 1 ] || fail "$phase ADB disabled"
@@ -237,10 +237,9 @@ qa() {
   sleep 2
   home_focus=$(adb_shell dumpsys window windows | sed -n 's/.*mCurrentFocus=Window{[^ ]* [^ ]* \([^} ]*\).*/\1/p' | head -n 1)
   case "$home_focus" in
-    com.wolf.firelauncher/.screens.launcher.LauncherActivity|com.wolf.firelauncher/com.wolf.firelauncher.screens.launcher.LauncherActivity) ;;
-    *) fail "$phase Wolf focus actual=$home_focus" ;;
+    com.spocky.projengmenu/.ui.home.MainActivity|com.spocky.projengmenu/com.spocky.projengmenu.ui.home.MainActivity) ;;
+    *) fail "$phase Projectivy focus actual=$home_focus" ;;
   esac
-  python3 "$HERE/wolf-layout.py" --adb "$ADB" --serial "$SERIAL" --verify || fail "$phase Wolf layout"
   # ADB focus and UI hierarchy checks cannot establish that HDMI video plays.
   printf '%s\n' 'VIDEO_PLAYBACK=UNVERIFIED'
   printf 'QA_%s=PASS\n' "$phase"
@@ -283,10 +282,8 @@ case "$profile_check" in
   *) fail 'root profile check returned unexpected identity' ;;
 esac
 
-announce_phase WOLF_INSTALL
-"$TOOL" --adb "$ADB" --curl "$CURL" --aapt "$AAPT" --apksigner "$APKSIGNER" --serial "$SERIAL" --yes install-wolf
-announce_phase WOLF_LAYOUT
-python3 "$HERE/wolf-layout.py" --adb "$ADB" --serial "$SERIAL" || fail 'Wolf layout setup failed before debloat'
+announce_phase PROJECTIVY_INSTALL
+"$TOOL" --adb "$ADB" --curl "$CURL" --aapt "$AAPT" --apksigner "$APKSIGNER" --serial "$SERIAL" --yes install-projectivy
 announce_phase AURORA_INSTALL
 install_aurora
 announce_phase DEBLOAT_APPLY

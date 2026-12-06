@@ -1,11 +1,10 @@
 # Fire TV Stick 4K (Mantis): temporary root and debloat
 
 **Playback report under investigation:** An [exact-build tester](https://xdaforums.com/t/root-guide-mantis-aftmm-ns6711-temporary-root-wolf-launcher-reversible-debloat.4802548/post-90795934)
-reported black video after deployment and recovery after re-enabling packages.
-The same tester later played video after reboot with 28 of those 29 packages
-disabled. The cause is unconfirmed. If you need reliable playback, wait for a
-verified explanation before deploying. If already affected, keep your backup
-and follow the [recovery guide](docs/RECOVERY.md).
+reported black video with an earlier Wolf Launcher configuration and recovery
+after re-enabling packages. The cause is unconfirmed, and this Projectivy-based
+fork has not been validated on-device. If reliable playback is essential, wait for a verified explanation before
+deploying. If already affected, keep your backup and follow the [recovery guide](docs/RECOVERY.md).
 
 This project is for the **Fire TV Stick 4K `mantis/AFTMM` only**—not the 4K
 Max. The scripts require Fire OS build `NS6711`, incremental
@@ -21,25 +20,20 @@ running anything.
 
 ## What it does
 
-- Installs Wolf Launcher `0.1.9-Wolf` and Aurora Store `4.8.4` after checking
+- Installs Projectivy Launcher `4.74` and Aurora Store `4.8.4` after checking
   their APKs.
 - Reversibly disables 27 listed packages for user 0, plus Prime Video and
   shopping apps when installed. The root stage hides OTA,
   Appstore, the visible IMDb app, and stock Home-starter for user 0, then
   disables only the stock Home activity. System APKs are not deleted.
-- Makes Wolf the Home launcher while keeping stock Settings, Wi-Fi, Bluetooth,
+- Makes Projectivy the Home launcher while keeping stock Settings, Wi-Fi, Bluetooth,
   remote-control services, the screensaver, and USB/network ADB available.
-- Hides Wolf's empty Widgets section, its own tile, "What Should I Watch", and
-  Prime tiles. When two Downloads tiles can be distinguished by their icons,
-  it keeps the non-blue one; ambiguous duplicates are left untouched and logged.
+- Leaves Projectivy's layout to its built-in settings, so you can choose the rows,
+  categories, and shortcuts that make the home screen feel uncluttered.
 - Preserves TiviMate, WireGuard, and Sweet TV when installed; it does not
   require or install missing ones.
 
-The exact [Wolf Launcher 0.1.9-Wolf APK](assets/WolfLauncher_0.1.9-Wolf.apk)
-is included for direct download. Its SHA-256 is
-`d03ed56bb5564aa5b3e668831484917616510b02db4dde6a813d49a352054d05`.
-The deployment script still fetches and independently verifies the same pinned
-artifact from the original archive.
+The deployment downloads [Projectivy Launcher 4.74 from the publisher's GitHub release](https://github.com/spocky/miproja1/releases/tag/4.74) and checks the APK SHA-256, package, version, minimum Android version, launcher activity, signature schemes, and signer fingerprint before installing it. This APK requires Android 6.0 (API 23); the AFTMM runs Android 7.1 (API 25). See [artifact provenance](docs/ARTIFACT-PROVENANCE.md) for sources and verification limits.
 
 See the [package lists](manifests/) and [recovery guide](docs/RECOVERY.md) for
 exact scope and rollback.
@@ -49,7 +43,7 @@ exact scope and rollback.
 On Ubuntu or Debian (Linux x86_64), run the host setup script:
 
 ```sh
-git clone https://github.com/Delitants/firetv-mantis-standalone.git
+git clone https://github.com/kieranmchall/firetv-mantis-standalone.git
 cd firetv-mantis-standalone
 scripts/setup-linux-host.sh
 ```
@@ -140,7 +134,7 @@ SERIAL=USB_SERIAL NETWORK_SERIAL=DEVICE_IP:5555 \
   "$HOME/firetv-mantis-backups/deployment-TIMESTAMP/debloat-backup/restore-user0.sh"
 ```
 
-The post-reboot check proves the Android Home intent opens Wolf. ADB key
+The post-reboot check proves the Android Home intent opens Projectivy. ADB key
 injection does not reproduce this model's physical remote Home button, so
 test that button directly before relying on it.
 Video playback is also a manual check: play the same known video before and
@@ -152,5 +146,5 @@ keep the full backup and follow [recovery](docs/RECOVERY.md) before rerunning.
 
 The deployment script does **not** install the separate Settings tile. Its
 [source and build/sign instructions](settings-tile/README.md) are provided for
-Wolf Launcher users who want a direct tile for the stock Fire TV Settings
+Projectivy Launcher users who want a direct tile for the stock Fire TV Settings
 screen. Its label is English. No signed APK or signing key is published here.

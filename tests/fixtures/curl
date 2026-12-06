@@ -12,13 +12,13 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-[ "$url" = "${FAKE_WOLF_CURL_EXPECTED_URL:-https://archive.org/download/wolf-launcher-0.1.9-wolf_202110/WolfLauncher_0.1.9-Wolf.apk}" ] || {
-  printf 'unexpected Wolf URL: %s\n' "$url" >&2
+[ "$url" = "${FAKE_PROJECTIVY_CURL_EXPECTED_URL:-https://github.com/spocky/miproja1/releases/download/4.74/ProjectivyLauncher-4.74-c101-xda-release.apk}" ] || {
+  printf 'unexpected Projectivy URL: %s\n' "$url" >&2
   exit 22
 }
 [ -n "$output" ] || exit 64
-size=${FAKE_WOLF_SIZE:-3272501}
+size=${FAKE_PROJECTIVY_SIZE:-11488308}
 head -c "$size" /dev/zero > "$output"
-if [ -n "${FAKE_WOLF_CURL_LOG:-}" ]; then
-  printf 'output=%s\nurl=%s\n' "$output" "$url" > "$FAKE_WOLF_CURL_LOG"
+if [ -n "${FAKE_PROJECTIVY_CURL_LOG:-}" ]; then
+  printf 'output=%s\nurl=%s\n' "$output" "$url" > "$FAKE_PROJECTIVY_CURL_LOG"
 fi

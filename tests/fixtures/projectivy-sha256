@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+
+[ -n "${1:-}" ] && [ -z "${2:-}" ] || exit 64
+printf '%s  %s\n' "${FAKE_PROJECTIVY_HASH:-754b13d8ed9cf12d1b42c99c0e79c41a61e4516ec36d0710ce3d8f6283e509fc}" "$1"

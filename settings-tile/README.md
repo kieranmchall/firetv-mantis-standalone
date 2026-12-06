@@ -1,6 +1,6 @@
 # Optional Settings tile
 
-Wolf Launcher 0.1.9 does not expose this Fire OS build's full Settings root as
+Projectivy Launcher 4.74 does not expose this Fire OS build's full Settings root as
 an app tile. Its generic Android Settings command opens a dummy handler. The
 top-level HUD also requires the privileged `INSTALL_PACKAGES` permission.
 
@@ -29,17 +29,17 @@ jarsigner -verify /tmp/mantis-settings-tile.apk
 ```
 
 Install over the already authorized ADB transport, then select the new tile
-from Wolf Home. The resulting foreground activity must be
+from Projectivy Home. The resulting foreground activity must be
 `com.amazon.tv.launcher/.ui.MainSettingsActivity`, with Network, Applications,
 Controllers & Bluetooth Devices, and My Fire TV visible. Verify those pages
 through the tile before relying on it.
 
-To keep the label on one line beneath the icon in Wolf Launcher 0.1.9,
+To keep the label on one line beneath the icon in Projectivy Launcher 4.74,
 long-press the Settings tile, choose **Configure**, then set **Tile appearance →
-Type → Vertical**. This is a Wolf layout preference, not an APK resource change.
+Type → Vertical**. This is a Projectivy layout preference, not an APK resource change.
 The source label is English (`Settings`) on every device locale.
 
-Hiding the Downloads tiles in Wolf does not disable either Downloads package.
+Hiding the Downloads tiles in Projectivy does not disable either Downloads package.
 Fire TV Settings → Applications → Manage Installed Applications still opens the
 Downloads app information page. That page does not offer a Launch button or
 file browsing; unhide a Downloads tile or use a file manager when you need to
